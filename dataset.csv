@@ -1,0 +1,107 @@
+entry_id,source_id,category,fragment,original_sentence,intended_meaning
+NV-REF-0032,sent_train_aac.txt:32,personal_assistance,"need change clothes, this fabric makes me itch","I need to change my clothes, this fabric makes me itch.",Say the speaker needs to change clothes because the fabric causes itching.
+NV-REF-0067,sent_train_aac.txt:67,comfort,I feel tired,I am tired.,Say the speaker is tired.
+NV-REF-0089,sent_train_aac.txt:89,family_communication,please look after the kids,Please take care of the kids.,Ask the listener to take care of the children.
+NV-REF-0105,sent_train_aac.txt:105,social,hello,Hello!,Greet the listener.
+NV-REF-0112,sent_train_aac.txt:112,personal_assistance,thank you for helping me,Thank you for your help.,Thank the listener for their help.
+NV-REF-0155,sent_train_aac.txt:155,family_communication,watch our children,Watch our children.,Ask the listener to watch the speaker's and listener's children.
+NV-REF-0225,sent_train_aac.txt:225,food_drink,what for lunch,What's for lunch?,Ask what is being served for lunch.
+NV-REF-0229,sent_train_aac.txt:229,family_communication,how is your father,How is your father?,Ask how the listener's father is doing.
+NV-REF-0270,sent_train_aac.txt:270,household,shut the door,Close the door.,Ask the listener to close the door.
+NV-REF-0283,sent_train_aac.txt:283,personal_assistance,where is your bathroom,Where is your bathroom?,Ask where the listener's bathroom is.
+NV-REF-0312,sent_train_aac.txt:312,social,no thanks,"No, thank you.",Politely decline.
+NV-REF-0351,sent_train_aac.txt:351,social,thanks,Thank you.,Thank the listener.
+NV-REF-0369,sent_train_aac.txt:369,family_communication,how is your mother,How is your mother doing?,Ask how the listener's mother is doing.
+NV-REF-0373,sent_train_aac.txt:373,family_communication,call my father please,Can you call my father?,Ask the listener to call the speaker's father.
+NV-REF-0430,sent_train_aac.txt:430,food_drink,get me orange juice from the fridge,Can you get me some orange juice out the fridge.,Ask the listener to get orange juice for the speaker from the fridge.
+NV-REF-0445,sent_train_aac.txt:445,family_communication,what are you buying mom for her birthday next month,What are you buying mom for her birthday next month?,Ask what the listener is buying for Mom's birthday next month.
+NV-REF-0473,sent_train_aac.txt:473,scheduling,doctor appointment next Tuesday morning,I have an appointment next Tuesday morning with the doctor.,State that the speaker has a doctor appointment next Tuesday morning.
+NV-REF-0511,sent_train_aac.txt:511,personal_assistance,I will help whenever you need it,I will help you whenever you need help.,Offer future help whenever the listener needs it.
+NV-REF-0523,sent_train_aac.txt:523,scheduling,can we meet today,Can we meet up today?,Suggest meeting today.
+NV-REF-0628,sent_train_aac.txt:628,comfort,please get me a blanket,Can you get me a blanket please?,Ask the listener to get a blanket for the speaker.
+NV-REF-0670,sent_train_aac.txt:670,food_drink,coffee for me,Give me coffee.,Ask the listener to give the speaker coffee.
+NV-REF-0681,sent_train_aac.txt:681,social,sit down please,Please sit down.,Ask the listener to sit down.
+NV-REF-0815,sent_train_aac.txt:815,comfort,I feel cold,I am cold.,Say the speaker feels cold.
+NV-REF-0887,sent_train_aac.txt:887,food_drink,would you like ice cream,Would you like ice cream?,Offer ice cream to the listener.
+NV-REF-0942,sent_train_aac.txt:942,social,good morning,Good morning.,Give a morning greeting.
+NV-REF-0964,sent_train_aac.txt:964,food_drink,may I have a snack,Can I have a snack?,Ask for a snack.
+NV-REF-0983,sent_train_aac.txt:983,food_drink,lunch almost ready,Is lunch almost ready?,Ask whether lunch is nearly ready.
+NV-REF-1010,sent_train_aac.txt:1010,comfort,I just need another pillow,I just need another pillow.,Say the speaker only needs one additional pillow.
+NV-REF-1064,sent_train_aac.txt:1064,social,no visitors,No visitors.,Say that visitors should not come in the current context.
+NV-REF-1228,sent_train_aac.txt:1228,food_drink,get me some juice,Can you get me some juice?,Ask the listener to get juice for the speaker.
+NV-REF-1234,sent_train_aac.txt:1234,scheduling,please call vet for my cat's appointment,Will you please call the vet for an appointment for my cat?,Request a call to the vet to make an appointment for the speaker's cat.
+NV-REF-1371,sent_train_aac.txt:1371,personal_assistance,"need to shave, please help me","I need to shave, help me please.",Request assistance because the speaker needs to shave.
+NV-REF-1429,sent_train_aac.txt:1429,comfort,"I am warm, need air conditioning",I am warm and need air conditioning please.,Say the speaker feels warm and requests air conditioning.
+NV-REF-1449,sent_train_aac.txt:1449,family_communication,where is my sister,Where is my sister?,Ask about the location of the speaker's sister.
+NV-REF-1559,sent_train_aac.txt:1559,comfort,"hot here, open window","It's hot, open window.",Say it is hot and ask for a window to be opened.
+NV-REF-1560,sent_train_aac.txt:1560,comfort,did you sleep well last night,Did you get good sleep last night?,Ask whether the listener slept well last night.
+NV-REF-1571,sent_train_aac.txt:1571,family_communication,have you met my husband,Have you met my husband?,Ask whether the listener has met the speaker's husband.
+NV-REF-1582,sent_train_aac.txt:1582,household,close door when you leave,Close door when you leave.,Ask the listener to close the door when leaving.
+NV-REF-1632,sent_train_aac.txt:1632,social,thanks for get well wishes,Thanks for the get-well soon wishes.,Thank the listener for their get-well wishes.
+NV-REF-1647,sent_train_aac.txt:1647,personal_assistance,no help now thanks,"No, I don't need help now, thanks.",Politely decline help at the present time.
+NV-REF-1696,sent_train_aac.txt:1696,personal_assistance,need help getting up please,I need help getting up please.,Ask the listener for help getting up.
+NV-REF-1711,sent_train_aac.txt:1711,family_communication,is mom happy with my progress,Is mom happy with my progress?,Ask whether Mom is happy with the speaker's progress.
+NV-REF-1754,sent_train_aac.txt:1754,household,switch on the air conditioner please,Please turn on the air conditioner.,Request that the air conditioner be turned on.
+NV-REF-1765,sent_train_aac.txt:1765,food_drink,cream in my coffee please,I would like cream in my coffee.,Request cream in the speaker's coffee.
+NV-REF-1793,sent_train_aac.txt:1793,social,happy you liked dinner,I am happy you liked the dinner.,Express happiness that the listener liked dinner.
+NV-REF-1898,sent_train_aac.txt:1898,scheduling,"meet you there in half an hour, still need to shower","I'll meet you there in a half hour, but I still need to shower.",Say the speaker will meet the listener there in half an hour and still needs to shower.
+NV-REF-1912,sent_train_aac.txt:1912,family_communication,he said his son starts college next week,He said that his son is starting college next week.,Report what he said about his son starting college next week.
+NV-REF-1948,sent_train_aac.txt:1948,comfort,I need sleep now,I need to go to sleep now.,Say the speaker needs to go to sleep now.
+NV-REF-2012,sent_train_aac.txt:2012,household,turn volume up please,Will you turn up the volume?,Ask the listener to increase the volume.
+NV-REF-2019,sent_train_aac.txt:2019,social,thanks for being kind,"Anyways, thanks for your kindness.",Thank the listener for their kindness.
+NV-REF-2040,sent_train_aac.txt:2040,food_drink,this coffee delicious,This coffee is delicious!,Praise the taste of this coffee.
+NV-REF-2045,sent_train_aac.txt:2045,scheduling,"yes, what time shall we meet","Yes, what time shall we meet?",Agree and ask what time to meet.
+NV-REF-2069,sent_train_aac.txt:2069,household,turn off the TV please,Switch off the TV please.,Ask the listener to switch off the television.
+NV-REF-2147,sent_train_aac.txt:2147,household,is the volume too high for you,Is the volume too high for you?,Ask whether the volume is too high for the listener.
+NV-REF-2183,sent_train_aac.txt:2183,food_drink,I will make lunch now,I will make lunch now.,State that the speaker will prepare lunch now.
+NV-REF-2272,sent_train_aac.txt:2272,family_communication,how are your children,And how are your children?,Ask how the listener's children are doing.
+NV-REF-2329,sent_train_aac.txt:2329,scheduling,what time is the test,What time is the test?,Ask when the test takes place.
+NV-REF-2417,sent_train_aac.txt:2417,comfort,"tired, need rest","I am tired, need some rest.",Say the speaker is tired and needs rest.
+NV-REF-2504,sent_train_aac.txt:2504,scheduling,what time is my doctor appointment,What time is my doctor's appointment?,Ask the time of the speaker's doctor appointment.
+NV-REF-2511,sent_train_aac.txt:2511,household,"door open, please close it","The door is open, please close.",Say the door is open and ask the listener to close it.
+NV-REF-2517,sent_train_aac.txt:2517,social,why are you happy,Why are you happy?,Ask why the listener is happy.
+NV-REF-2674,sent_train_aac.txt:2674,scheduling,let's meet at the park at 12,Let's meet at the park at 12.,"Suggest meeting at the park at twelve, with no AM or PM specified."
+NV-REF-2724,sent_train_aac.txt:2724,household,switch the fan on,Can you turn the fan on?,Request that the fan be turned on.
+NV-REF-2738,sent_train_aac.txt:2738,social,don't understand what you just said,I don't understand what you just said.,Say the speaker does not understand what the listener just said.
+NV-REF-2753,sent_train_aac.txt:2753,household,lights not working,The lights are not working.,Report that the lights are not working.
+NV-REF-2755,sent_train_aac.txt:2755,family_communication,where is your family from,Where is your family from?,Ask where the listener's family comes from.
+NV-REF-2805,sent_train_aac.txt:2805,social,why are you sad,Why are you sad?,Ask why the listener is sad.
+NV-REF-2824,sent_train_aac.txt:2824,scheduling,what time will you return,What time will you be back?,Ask when the listener will be back.
+NV-REF-2838,sent_train_aac.txt:2838,scheduling,I have a doctor appointment,I have a doctor appointment.,State that the speaker has a doctor appointment.
+NV-REF-2856,sent_train_aac.txt:2856,household,turn the heat up please,Please turn up the heat.,Request an increase in heat.
+NV-REF-2932,sent_train_aac.txt:2932,scheduling,when does the bus leave,What time does the bus leave?,Ask for the bus departure time.
+NV-REF-3038,sent_train_aac.txt:3038,comfort,I feel too hot,I'm too hot.,Say the speaker feels excessively hot.
+NV-REF-3063,sent_train_aac.txt:3063,food_drink,may I have some water please,Can I have some water please?,Ask for some water.
+NV-REF-3276,sent_train_aac.txt:3276,food_drink,may I have a cup of coffee,Can I have a cup of coffee?,Request a cup of coffee.
+NV-REF-3290,sent_train_aac.txt:3290,household,turn the radio down,Can you lower the radio?,Ask the listener to lower the radio volume.
+NV-REF-3291,sent_train_aac.txt:3291,food_drink,want to eat lunch now,I would like to eat lunch now.,Say that the speaker wants to eat lunch now.
+NV-REF-3323,sent_train_aac.txt:3323,food_drink,please make tea for me,Please make some tea for me.,Ask the listener to make tea for the speaker.
+NV-REF-3388,sent_train_aac.txt:3388,comfort,I am not tired yet,I am not tired yet.,Say the speaker is not yet tired.
+NV-REF-3469,sent_train_aac.txt:3469,scheduling,want to meet with you,I would like to meet with you.,Say the speaker would like to meet with the listener.
+NV-REF-3486,sent_train_aac.txt:3486,food_drink,thanks for the water,Thanks for the water!,Thank the listener for the water.
+NV-REF-3494,sent_train_aac.txt:3494,social,I'm happy for you,I am happy for you.,Express happiness for the listener.
+NV-REF-3506,sent_train_aac.txt:3506,comfort,don't want to be left alone,I don't want to be left alone.,Say the speaker does not want to be left alone.
+NV-REF-3569,sent_train_aac.txt:3569,social,thanks for fruit basket,Thank you for the fruit basket.,Thank the listener for the fruit basket.
+NV-REF-3718,sent_train_aac.txt:3718,personal_assistance,can you bring me a hairbrush,Can you bring me a hair brush?,Ask the listener to bring the speaker a hairbrush.
+NV-REF-3775,sent_train_aac.txt:3775,personal_assistance,need help,I need help.,Say the speaker needs help.
+NV-REF-3791,sent_train_aac.txt:3791,family_communication,call my sister please,Can you call my sister?,Ask the listener to call the speaker's sister.
+NV-REF-3829,sent_train_aac.txt:3829,social,great seeing you here,Great to see you here.,Express pleasure at seeing the listener here.
+NV-REF-3850,sent_train_aac.txt:3850,household,window open please,Can you open the window?,Ask the listener to open the window.
+NV-REF-3881,sent_train_aac.txt:3881,family_communication,will I see your brother,Will I get to see your brother?,Ask whether the speaker will get to see the listener's brother.
+NV-REF-3954,sent_train_aac.txt:3954,household,switch on the heat,Can you turn the heat on?,Request that the heat be turned on.
+NV-REF-4096,sent_train_aac.txt:4096,social,how are you doing,How are you?,Ask how the listener is doing.
+NV-REF-4122,sent_train_aac.txt:4122,family_communication,"get the phone, I want to call my mom",Can you get the phone I want to call my mom.,Ask for the phone so the speaker can call their mother.
+NV-REF-4178,sent_train_aac.txt:4178,personal_assistance,want help shopping,I would like help shopping.,Request help with shopping.
+NV-REF-4417,sent_train_aac.txt:4417,family_communication,call my husband,Call my husband.,Ask the listener to call the speaker's husband.
+NV-REF-4486,sent_train_aac.txt:4486,food_drink,I'll skip lunch,I'll skip lunch.,State that the speaker will skip lunch.
+NV-REF-4602,sent_train_aac.txt:4602,personal_assistance,which button should I press,Which button do I press?,Ask which button to press.
+NV-REF-4626,sent_train_aac.txt:4626,social,thanks for everything,Thank you for everything.,Thank the listener for everything.
+NV-REF-4659,sent_train_aac.txt:4659,household,shut the window,Close the window.,Ask the listener to close the window.
+NV-REF-4703,sent_train_aac.txt:4703,comfort,I feel very tired,I am very tired.,Say the speaker is very tired.
+NV-REF-4753,sent_train_aac.txt:4753,household,switch light on please,Please switch on the light.,Request that the light be turned on.
+NV-REF-4834,sent_train_aac.txt:4834,scheduling,what time works for you,What time is good for you?,Ask what time is convenient for the listener.
+NV-REF-4836,sent_train_aac.txt:4836,food_drink,glass of water for me please,Can I have a glass of water?,Request a glass of water.
+NV-REF-4882,sent_train_aac.txt:4882,household,can't hear the TV,I cannot hear the television.,Say the speaker cannot hear the television.
+NV-REF-4920,sent_train_aac.txt:4920,comfort,please bring me another blanket,Please bring another blanket for me.,Request an additional blanket for the speaker.
+NV-REF-4978,sent_train_aac.txt:4978,comfort,hot here,It is hot.,Say the surrounding conditions are hot.
+NV-REF-5010,sent_train_aac.txt:5010,scheduling,what time is tomorrow's party,What time is the party tomorrow?,Ask what time the party takes place tomorrow.

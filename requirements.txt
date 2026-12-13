@@ -1,0 +1,4 @@
+streamlit==1.68.0
+ipykernel==7.4.0
+nbconvert==7.18.0
+pytest==9.2.0
