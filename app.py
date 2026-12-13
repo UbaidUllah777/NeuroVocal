@@ -41,7 +41,9 @@ def valid_result(result: SuggestionResult) -> bool:
         return False
     keys = set()
     for sentence in options:
-        if not isinstance(sentence, str) or not re.fullmatch(r"[A-Z][A-Za-z ',’\-]+[.?!]", sentence):
+        if not isinstance(sentence, str) or not re.fullmatch((
+                r"[A-Z](?:[A-Za-z ',’\-]|(?<= )(?:[1-9][0-9]?|(?:1[0-2]|[1-9]):[0-5][0-9])"
+                r"(?= |[.?!]))+[.?!]"), sentence):
             return False
         words = re.findall(r"[a-z]+", sentence.lower())
         if len(words) < 2:

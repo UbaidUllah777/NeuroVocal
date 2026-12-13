@@ -137,3 +137,41 @@ def test_spinner_wraps_delayed_generation(app, monkeypatch, fail):
     options = submit(app, "water hot cup")
     assert events == ["enter", "engine", "exit"]
     assert bool(app.error) == fail and bool(options) != fail
+
+
+@pytest.mark.parametrize("text,detail", [
+    ("could I get 3 cups of hot water?", "3 cups of hot water"),
+    ("shall we meet at the park at 9:15 pm?", "at the park at 9:15 pm"),
+])
+def test_measures_and_clocks(app, text, detail):
+    options = submit(app, text)
+    assert len(options) == 2 and all(detail in s for s in options)
+    assert not app.error
+
+
+@pytest.mark.parametrize("bad", [
+    "Meet at 1:77.", "Meet at 13:20.", "Meet at 9:3.", "Please: help me.",
+    "Give me 3cups.", "Meet at 9:15\nplease.", "<b>Meet at 3.</b>", "Meet at 3:15:10.",
+])
+def test_malformed_numbers(app, monkeypatch, bad):
+    result = SuggestionResult("success", ["Let's meet today.", bad], None, 1.0)
+    monkeypatch.setattr(suggestion_engine, "generate_suggestions", Mock(return_value=result))
+    assert not submit(app, "let's meet today")
+    assert app.error
+
+
+def test_greeting_meets_existing_word_minimum(app):
+    assert submit(app, "hello") == ["Hello there!", "Hi there!"]
+    assert not app.error
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("May I have 1 cup of water?", ["Could I have 1 cup of water, please?", "May I have 1 cup of water?"]),
+    ("Could I have 1 more glass of water?",
+     ["Could I have 1 more glass of water, please?", "May I have 1 more glass of water?"]),
+    ("when is the test?", ["When is the test?", "When is the test scheduled?"]),
+    ("what time does the bus leave?", ["What time does the bus leave?", "What time does the bus depart?"]),
+])
+def test_corrected_display(app, text, expected):
+    assert submit(app, text) == expected
+    assert not app.error and not app.warning

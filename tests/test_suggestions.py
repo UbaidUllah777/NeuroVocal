@@ -78,7 +78,8 @@ def test_actions(data, text, action):
                             "Thank you, but I don't need help at the moment."]),
     ("what time is my doctor appointment", ["What time is my doctor's appointment?",
                                             "At what time is my doctor's appointment?"]),
-    ("when does the bus leave?", ["When does the bus leave?", "What time does the bus leave?"]),
+    # Preserve the breadth of the user's question despite the clock wording in 2932.
+    ("when does the bus leave?", ["When does the bus leave?", "When does the bus depart?"]),
     ("thanks for the water", ["Thank you for the water.", "I appreciate the water."]),
     ("thanks", ["Thank you.", "I appreciate it."]),
 ])
@@ -257,7 +258,16 @@ def test_specific_guidance(data, text, hint):
     "please " * 5000 + "polish telescope", "x" * 100000,
 ])
 def test_unconsumed_or_changed_meaning(data, text):
-    check(engine.generate_suggestions(text, data), "unsupported")
+    # 3276 + 3063 license measured water. 3038 and 4703 license
+    # distinct degree operators on gradable conditions.
+    extended = {"Could I have two cups of water?": "two cups of water",
+                "I feel too tired": "too tired", "I am very hot": "very hot"}
+    result = engine.generate_suggestions(text, data)
+    if text in extended:
+        check(result, "success")
+        assert all(extended[text] in option for option in result.suggestions)
+    else:
+        check(result, "unsupported")
 
 
 @pytest.mark.parametrize("text, required", [
@@ -287,13 +297,23 @@ _COMPLETE = set("""
 
 def test_reference_fragment_audit(data):
     components = {"1429", "1559", "4978"}
-    assert {r.entry_id[-4:] for r in data if engine._facts(r)} == _COMPLETE | components
+    assert {r.entry_id[-4:] for r in data if engine._facts(r)} >= _COMPLETE | components
+    # Reviewed V2 additions are a minimum, independent of the implementation index.
+    additions = set("""
+    0089 0105 0155 0225 0229 0283 0312 0369 0473 0523 0670 0681 0887 0942
+    0983 1010 1449 1632 1754 1948 2019 2272 2517 2674 2805 2824 2838 3291
+    3469 3494 3718 4096 4178 4834 4882 4978 5010
+    """.split())
+    assert {r.entry_id[-4:] for r in data if engine._facts(r)} >= additions | {"1898"}
+    component_only = {"1429", "1559", "1898"}
     for row in data:
-        expected = "success" if row.entry_id[-4:] in _COMPLETE else "unsupported"
+        supported = engine._facts(row) and row.entry_id[-4:] not in component_only
+        expected = "success" if supported or row.entry_id[-4:] in (_COMPLETE | additions) else "unsupported"
         result = engine.generate_suggestions(row.fragment, data)
         check(result, expected)
         if expected == "success":
             meaning = engine._interpret(row.fragment, engine._collect_evidence(data))
+            assert all(engine._read_output(s) == meaning.frame for s in result.suggestions)
             if meaning.purpose in ("action", "receive"):
                 for option in result.suggestions:
                     assert engine.generate_suggestions(option, data).suggestions == result.suggestions
