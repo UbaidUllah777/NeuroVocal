@@ -114,4 +114,4 @@ All 136 source-backed output rows matched their original line. There were zero m
 & .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
 ```
 
-**18 dataset tests passed**, covering loader errors, source ID structure, punctuation, negation, quantities, counts and evaluation separation. This gives supporting evidence for AT-33. Its formal status and all application acceptance scenarios remain **PENDING**.
+**18 dataset tests passed**, covering loader errors, source ID structure, punctuation, negation, quantities, counts and evaluation separation. This gives supporting evidence for AT-33, which remains **PENDING**. All application acceptance scenarios were pending at the dataset-preparation checkpoint. AT-01 and AT-02 subsequently passed on Phase 1 evidence and still require regression on the final integrated build. [Acceptance plan](ACCEPTANCE_TESTS.md)

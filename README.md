@@ -49,6 +49,7 @@ Python 3.13.7, Streamlit, Jupyter Notebook with ipykernel and nbconvert, CSV, py
 
 ```text
 NeuroVocal/
+├── .gitattributes
 ├── .gitignore
 ├── README.md
 ├── TEAM_PLAN.md
@@ -77,6 +78,8 @@ NeuroVocal/
     ├── test_dataset.py
     └── test_input.py
 ```
+
+The publication manifest contains 23 files. [`.gitattributes`](.gitattributes) preserves the verified bytes of both CSVs and the notebook during Git checkout.
 
 ## Setup
 

@@ -1,0 +1,4 @@
+# Preserve checksum-verified project deliverables
+/dataset.csv -text
+/tests/fixtures/evaluation_cases.csv -text
+/NeuroVocal.ipynb -text

@@ -79,17 +79,21 @@ AT-01 and AT-02 retain approval for the Step 6 build with later Step 7 phone evi
 
 The local regression passed all 47 tests in 6.60 seconds with zero reported failures, skips or warnings. `pip check` reported no broken requirements. The documented environment-local kernel and nbconvert command reproduced all seven notebook outputs. The temporary kernel and executed output were removed. The approved notebook, both CSVs, source files, tests and direct requirements matched their preflight hashes.
 
-The documentation audit confirmed seven Sprint 1 stories and 24 points, with owner totals of 6, 8 and 10. The original 38-story and 142-point backlog, the remaining 31 stories and 118 points, the broader ten-story Release 1 plan and the 10-mark rubric still match. The [repository structure](../README.md#repository-structure) lists the 22 intended publication files. The ignored environment, caches, temporary files and raw source downloads remain local. The scoped privacy screen covered all intended files and saved notebook outputs.
+The documentation audit confirmed seven Sprint 1 stories and 24 points, with owner totals of 6, 8 and 10. The original 38-story and 142-point backlog, the remaining 31 stories and 118 points, the broader ten-story Release 1 plan and the 10-mark rubric still match. The audit covered the 22 files intended for publication at Step 9. The ignored environment, caches, temporary files and raw source downloads remain local. The scoped privacy screen covered all intended files and saved notebook outputs.
 
 AT-01 and AT-02 remain approved on Phase 1 evidence, with 31 formal cases pending and final integrated regression still required. There are zero formally verified Done stories and zero verified completed points. Actual Jira evidence, collaborator access, formal Streamlit approval and team review remain open.
 
 ## Phase 1, Step 10A — publication and pull request
 
-Publication is underway on `ubaid_guestaccess_fragmentinput`. The pre-publication suite passed all 47 tests in 5.13 seconds with zero failures, skips or warnings, and `pip check` reported no broken requirements. The notebook retained all seven approved executed code cells, and both CSVs matched their approved hashes. Prior desktop regression and independently reviewed private phone evidence cover guest access and the current fragment-input workflow.
+PR #1 published the 22-file foundation from `ubaid_guestaccess_fragmentinput` for independent review. The pre-publication suite passed all 47 tests in 5.13 seconds with zero failures, skips or warnings, and `pip check` reported no broken requirements. The notebook retained all seven approved executed code cells, and both CSVs matched their approved hashes. Prior desktop regression and independently reviewed private phone evidence cover guest access and the current fragment-input workflow.
+
+## Phase 1, Step 10B — checkout portability
+
+The independent review of PR #1 verified the original 22-file publication and identified a checkout portability issue. [`.gitattributes`](../.gitattributes) disables Git line-ending conversion for `dataset.csv`, `tests/fixtures/evaluation_cases.csv` and `NeuroVocal.ipynb`. The [publication manifest](../README.md#repository-structure) now contains 23 files. Final independent verification of the correction is pending.
 
 | Remaining checkpoint | Status |
 | --- | --- |
-| Independent review of the GitHub pull request | PENDING |
+| Independent verification of the Step 10B correction in PR #1 | PENDING |
 | Merge authorization and verification on `main` | PENDING |
 | Collaborator access confirmation | PENDING |
 | Actual handover to Sukhchain | PENDING |
