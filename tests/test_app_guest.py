@@ -36,20 +36,20 @@ def test_labelled_fragment_input_is_local_to_each_guest_session():
     assert other_guest.text_area(key="message_fragments").value == ""
 
 
-def test_unavailable_actions_and_empty_suggestions_are_clear():
+def test_generation_is_available_and_suggestions_start_empty():
     app = AppTest.from_file(str(APP)).run()
 
     assert not app.exception
     assert {button.label: button.disabled for button in app.button} == {
-        "Check message": False,
         "Clear": False,
-        "Generate suggestions": True,
+        "Generate suggestions": False,
     }
-    assert any(item.value == "Sentence generation will be available after Phase 2 integration."
-               for item in app.caption)
+    assert not app.text and not app.error and not app.warning
+    assert "generation" not in app.session_state
+    assert any("Academic prototype" in item.value for item in app.caption)
     assert [heading.value for heading in app.subheader] == ["Sentence suggestions"]
     assert any(
-        item.value == "Sentence options will appear here when generation is available."
+        item.value == "Generate suggestions to see sentence options here."
         for item in app.markdown
     )
     assert not app.get("audio")

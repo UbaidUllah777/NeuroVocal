@@ -1,22 +1,73 @@
-"""NeuroVocal's initial guest communication screen."""
+"""NeuroVocal guest input and read-only sentence suggestions."""
+
+from math import isfinite
+from pathlib import Path
+import re
 
 import streamlit as st
 
+from src.dataset_loader import load_dataset
 from src.input_processing import validate_fragments
+from src.suggestion_engine import SuggestionResult, generate_suggestions
 
 
-def clear_validation() -> None:
-    st.session_state.pop("fragment_validation", None)
+REFERENCE = Path(__file__).resolve().with_name("dataset.csv")
+RECOVERY = "Suggestions are unavailable. Please try again or reload the app."
+
+
+def discard_result() -> None:
+    st.session_state.pop("generation", None)
 
 
 def clear_message() -> None:
     st.session_state["message_fragments"] = ""
-    clear_validation()
+    discard_result()
 
 
-def check_message() -> None:
-    raw_text = st.session_state["message_fragments"]
-    st.session_state["fragment_validation"] = (raw_text, validate_fragments(raw_text))
+def valid_result(result: SuggestionResult) -> bool:
+    """Reject malformed batches as a whole. Meaning checks belong to the engine."""
+    if (not isinstance(result, SuggestionResult) or not isinstance(result.suggestions, list)
+            or type(result.elapsed_ms) is not float or not isfinite(result.elapsed_ms)
+            or result.elapsed_ms < 0):
+        return False
+    options = result.suggestions
+    if result.status != "success":
+        # The engine uses short plain-language guidance. Keep paths, markup
+        # and multiline diagnostics out of Markdown-capable alert widgets.
+        return (result.status in ("unsupported", "ambiguous", "error") and not options
+                and isinstance(result.message, str)
+                and re.fullmatch(r"[A-Z][A-Za-z ',.?!’\-]{1,199}", result.message) is not None)
+    if result.message is not None or len(options) not in (2, 3):
+        return False
+    keys = set()
+    for sentence in options:
+        if not isinstance(sentence, str) or not re.fullmatch(r"[A-Z][A-Za-z ',’\-]+[.?!]", sentence):
+            return False
+        words = re.findall(r"[a-z]+", sentence.lower())
+        if len(words) < 2:
+            return False
+        keys.add(tuple(words))
+    return len(keys) == len(options)
+
+
+def process_message(raw: str) -> tuple[str, ...]:
+    """Return the current options or one safe status message for this guest."""
+    try:
+        validation = validate_fragments(raw)
+        if not validation.is_valid:
+            return ("validation", validation.error)
+        with st.spinner("Generating suggestions…"):
+            # Small static file. Load once per explicit request, never on a rerun.
+            result = generate_suggestions(validation.normalized_text, load_dataset(REFERENCE))
+            if valid_result(result):
+                if result.status == "success":
+                    return ("success", *result.suggestions)
+                if result.status != "error":
+                    return (result.status, result.message)
+    except Exception:
+        # Keep resource details and private text out of the guest interface.
+        pass
+    return ("error", RECOVERY)
 
 
 st.set_page_config(page_title="NeuroVocal", layout="centered")
@@ -53,19 +104,26 @@ st.html(
             font-weight: 600;
         }
 
-        .st-key-check_message button {
+        .st-key-generate_suggestions button {
             background-color: #0f766e;
             border-color: #0f766e;
             color: #fff;
         }
 
-        .st-key-check_message button:hover {
+        .st-key-generate_suggestions button:hover {
             background-color: #115e59;
             border-color: #115e59;
         }
 
-        .st-key-neurovocal_input:has(textarea:focus) .st-key-fragment_feedback {
-            display: none;
+        .st-key-neurovocal_input button {
+            min-height: 44px;
+        }
+
+        .st-key-neurovocal_suggestions [data-testid="stText"] {
+            font: inherit;
+            font-size: 1.125rem;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .st-key-neurovocal_suggestions {
@@ -88,30 +146,39 @@ with st.container(key="neurovocal_input", border=True):
         key="message_fragments",
         height=204,
         placeholder="water hot cup",
+        on_change=discard_result,
     )
 
     with st.container(horizontal=True, gap="xsmall"):
-        st.button("Check message", key="check_message", type="primary", on_click=check_message)
-        st.button("Clear", key="clear_fragments", on_click=clear_message)
-        st.button("Generate suggestions", key="generate_suggestions", disabled=True)
-
-    validation = st.session_state.get("fragment_validation")
-    if validation is not None and validation[0] != raw_text:
-        clear_validation()
-        validation = None
-    if validation is not None:
-        _, result = validation
-        with st.container(key="fragment_feedback"):
-            if result.is_valid:
-                st.success("Message is ready for future sentence suggestions.")
-            else:
-                st.error(result.error)
-
-    st.caption("Sentence generation will be available after Phase 2 integration.")
+        generate = st.button("Generate suggestions", key="generate_suggestions", type="primary")
+        cleared = st.button("Clear", key="clear_fragments", on_click=clear_message)
 
 with st.container(key="neurovocal_suggestions", border=True, gap="xsmall"):
     st.subheader("Sentence suggestions", anchor=False)
-    st.markdown("Sentence options will appear here when generation is available.")
+    # Replace the entire previous result before any potentially slow work.
+    display = st.empty()
+    if cleared or generate:
+        discard_result()
+    if generate and not cleared:
+        st.session_state["generation"] = (raw_text, process_message(raw_text))
+
+    current = st.session_state.get("generation")
+    if current is not None and current[0] != raw_text:
+        discard_result()
+        current = None
+    with display.container():
+        if current is None:
+            st.markdown("Generate suggestions to see sentence options here.")
+        else:
+            status, *items = current[1]
+            if status == "success":
+                for option in items:
+                    with st.container(border=True):
+                        st.text(option)
+            elif status in ("ambiguous", "unsupported"):
+                st.warning(items[0])
+            else:
+                st.error(items[0])
 
 st.markdown("**You control what is spoken.** You’ll approve the exact message before choosing to speak it.")
 st.caption("Academic prototype. Use fictional examples.")
