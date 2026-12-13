@@ -1,0 +1,143 @@
+split	line	category	fragment	intent	expected_result	critical_details	acceptance_tests
+train	32	personal_assistance	need change clothes, this fabric makes me itch	Say the speaker needs to change clothes because the fabric causes itching.			
+train	67	comfort	I feel tired	Say the speaker is tired.			
+train	89	family_communication	please look after the kids	Ask the listener to take care of the children.			
+train	105	social	hello	Greet the listener.			
+train	112	personal_assistance	thank you for helping me	Thank the listener for their help.			
+train	155	family_communication	watch our children	Ask the listener to watch the speaker's and listener's children.			
+train	225	food_drink	what for lunch	Ask what is being served for lunch.			
+train	229	family_communication	how is your father	Ask how the listener's father is doing.			
+train	270	household	shut the door	Ask the listener to close the door.			
+train	283	personal_assistance	where is your bathroom	Ask where the listener's bathroom is.			
+train	312	social	no thanks	Politely decline.			
+train	351	social	thanks	Thank the listener.			
+train	369	family_communication	how is your mother	Ask how the listener's mother is doing.			
+train	373	family_communication	call my father please	Ask the listener to call the speaker's father.			
+train	430	food_drink	get me orange juice from the fridge	Ask the listener to get orange juice for the speaker from the fridge.			
+train	445	family_communication	what are you buying mom for her birthday next month	Ask what the listener is buying for Mom's birthday next month.			
+train	473	scheduling	doctor appointment next Tuesday morning	State that the speaker has a doctor appointment next Tuesday morning.			
+train	511	personal_assistance	I will help whenever you need it	Offer future help whenever the listener needs it.			
+train	523	scheduling	can we meet today	Suggest meeting today.			
+train	628	comfort	please get me a blanket	Ask the listener to get a blanket for the speaker.			
+train	670	food_drink	coffee for me	Ask the listener to give the speaker coffee.			
+train	681	social	sit down please	Ask the listener to sit down.			
+train	815	comfort	I feel cold	Say the speaker feels cold.			
+train	887	food_drink	would you like ice cream	Offer ice cream to the listener.			
+train	942	social	good morning	Give a morning greeting.			
+train	964	food_drink	may I have a snack	Ask for a snack.			
+train	983	food_drink	lunch almost ready	Ask whether lunch is nearly ready.			
+train	1010	comfort	I just need another pillow	Say the speaker only needs one additional pillow.			
+train	1064	social	no visitors	Say that visitors should not come in the current context.			
+train	1228	food_drink	get me some juice	Ask the listener to get juice for the speaker.			
+train	1234	scheduling	please call vet for my cat's appointment	Request a call to the vet to make an appointment for the speaker's cat.			
+train	1371	personal_assistance	need to shave, please help me	Request assistance because the speaker needs to shave.			
+train	1429	comfort	I am warm, need air conditioning	Say the speaker feels warm and requests air conditioning.			
+train	1449	family_communication	where is my sister	Ask about the location of the speaker's sister.			
+train	1559	comfort	hot here, open window	Say it is hot and ask for a window to be opened.			
+train	1560	comfort	did you sleep well last night	Ask whether the listener slept well last night.			
+train	1571	family_communication	have you met my husband	Ask whether the listener has met the speaker's husband.			
+train	1582	household	close door when you leave	Ask the listener to close the door when leaving.			
+train	1632	social	thanks for get well wishes	Thank the listener for their get-well wishes.			
+train	1647	personal_assistance	no help now thanks	Politely decline help at the present time.			
+train	1696	personal_assistance	need help getting up please	Ask the listener for help getting up.			
+train	1711	family_communication	is mom happy with my progress	Ask whether Mom is happy with the speaker's progress.			
+train	1754	household	switch on the air conditioner please	Request that the air conditioner be turned on.			
+train	1765	food_drink	cream in my coffee please	Request cream in the speaker's coffee.			
+train	1793	social	happy you liked dinner	Express happiness that the listener liked dinner.			
+train	1898	scheduling	meet you there in half an hour, still need to shower	Say the speaker will meet the listener there in half an hour and still needs to shower.			
+train	1912	family_communication	he said his son starts college next week	Report what he said about his son starting college next week.			
+train	1948	comfort	I need sleep now	Say the speaker needs to go to sleep now.			
+train	2012	household	turn volume up please	Ask the listener to increase the volume.			
+train	2019	social	thanks for being kind	Thank the listener for their kindness.			
+train	2040	food_drink	this coffee delicious	Praise the taste of this coffee.			
+train	2045	scheduling	yes, what time shall we meet	Agree and ask what time to meet.			
+train	2069	household	turn off the TV please	Ask the listener to switch off the television.			
+train	2147	household	is the volume too high for you	Ask whether the volume is too high for the listener.			
+train	2183	food_drink	I will make lunch now	State that the speaker will prepare lunch now.			
+train	2272	family_communication	how are your children	Ask how the listener's children are doing.			
+train	2329	scheduling	what time is the test	Ask when the test takes place.			
+train	2417	comfort	tired, need rest	Say the speaker is tired and needs rest.			
+train	2504	scheduling	what time is my doctor appointment	Ask the time of the speaker's doctor appointment.			
+train	2511	household	door open, please close it	Say the door is open and ask the listener to close it.			
+train	2517	social	why are you happy	Ask why the listener is happy.			
+train	2674	scheduling	let's meet at the park at 12	Suggest meeting at the park at twelve, with no AM or PM specified.			
+train	2724	household	switch the fan on	Request that the fan be turned on.			
+train	2738	social	don't understand what you just said	Say the speaker does not understand what the listener just said.			
+train	2753	household	lights not working	Report that the lights are not working.			
+train	2755	family_communication	where is your family from	Ask where the listener's family comes from.			
+train	2805	social	why are you sad	Ask why the listener is sad.			
+train	2824	scheduling	what time will you return	Ask when the listener will be back.			
+train	2838	scheduling	I have a doctor appointment	State that the speaker has a doctor appointment.			
+train	2856	household	turn the heat up please	Request an increase in heat.			
+train	2932	scheduling	when does the bus leave	Ask for the bus departure time.			
+train	3038	comfort	I feel too hot	Say the speaker feels excessively hot.			
+train	3063	food_drink	may I have some water please	Ask for some water.			
+train	3276	food_drink	may I have a cup of coffee	Request a cup of coffee.			
+train	3290	household	turn the radio down	Ask the listener to lower the radio volume.			
+train	3291	food_drink	want to eat lunch now	Say that the speaker wants to eat lunch now.			
+train	3323	food_drink	please make tea for me	Ask the listener to make tea for the speaker.			
+train	3388	comfort	I am not tired yet	Say the speaker is not yet tired.			
+train	3469	scheduling	want to meet with you	Say the speaker would like to meet with the listener.			
+train	3486	food_drink	thanks for the water	Thank the listener for the water.			
+train	3494	social	I'm happy for you	Express happiness for the listener.			
+train	3506	comfort	don't want to be left alone	Say the speaker does not want to be left alone.			
+train	3569	social	thanks for fruit basket	Thank the listener for the fruit basket.			
+train	3718	personal_assistance	can you bring me a hairbrush	Ask the listener to bring the speaker a hairbrush.			
+train	3775	personal_assistance	need help	Say the speaker needs help.			
+train	3791	family_communication	call my sister please	Ask the listener to call the speaker's sister.			
+train	3829	social	great seeing you here	Express pleasure at seeing the listener here.			
+train	3850	household	window open please	Ask the listener to open the window.			
+train	3881	family_communication	will I see your brother	Ask whether the speaker will get to see the listener's brother.			
+train	3954	household	switch on the heat	Request that the heat be turned on.			
+train	4096	social	how are you doing	Ask how the listener is doing.			
+train	4122	family_communication	get the phone, I want to call my mom	Ask for the phone so the speaker can call their mother.			
+train	4178	personal_assistance	want help shopping	Request help with shopping.			
+train	4417	family_communication	call my husband	Ask the listener to call the speaker's husband.			
+train	4486	food_drink	I'll skip lunch	State that the speaker will skip lunch.			
+train	4602	personal_assistance	which button should I press	Ask which button to press.			
+train	4626	social	thanks for everything	Thank the listener for everything.			
+train	4659	household	shut the window	Ask the listener to close the window.			
+train	4703	comfort	I feel very tired	Say the speaker is very tired.			
+train	4753	household	switch light on please	Request that the light be turned on.			
+train	4834	scheduling	what time works for you	Ask what time is convenient for the listener.			
+train	4836	food_drink	glass of water for me please	Request a glass of water.			
+train	4882	household	can't hear the TV	Say the speaker cannot hear the television.			
+train	4920	comfort	please bring me another blanket	Request an additional blanket for the speaker.			
+train	4978	comfort	hot here	Say the surrounding conditions are hot.			
+train	5010	scheduling	what time is tomorrow's party	Ask what time the party takes place tomorrow.			
+test	24	food_drink	could I get chilled water	Ask for chilled water.	preserve_or_reject	chilled water	AT-32
+test	25	family_communication	how's your wife doing	Ask how the listener's wife is doing.	supported	listener's wife	AT-06
+test	36	food_drink	something to drink for me please	Ask for something to drink.	supported	beverage unspecified; for speaker	AT-06
+test	46	social	stop please	Ask the listener to stop the current action.	preserve_or_reject	stop; action unspecified	AT-32
+test	54	comfort	outside is hot	Say that it is hot outside.	supported	outside; hot	AT-06 AT-32
+test	75	scheduling	when are we meeting again	Ask when the speaker and listener will meet again.	supported	future meeting; again; ask when	AT-06 AT-32
+test	79	personal_assistance	please could you help me	Ask the listener to help the speaker.	supported	help for speaker; task unspecified	AT-06
+test	82	comfort	very hot here	Say that the surrounding conditions are very hot.	supported	very hot; environmental condition	AT-06 AT-32
+test	102	personal_assistance	help me get dressed please	Request assistance getting dressed.	preserve_or_reject	help for speaker; getting dressed	AT-32
+test	111	family_communication	I miss my family	Say the speaker misses their family.	supported	speaker misses own family	AT-06
+test	113	comfort	would like extra pillow	Express interest in an extra pillow.	preserve_or_reject	one additional pillow	AT-32
+test	115	family_communication	please ring my mom	Ask the listener to call the speaker's mother.	supported	call; speaker's mother	AT-06 AT-32
+test	140	social	see you soon	Express an expectation of seeing the listener soon.	supported	see the listener soon	AT-06
+test	154	scheduling	appointment coming up for me	Say the speaker has an upcoming appointment.	supported	upcoming; appointment type unspecified	AT-06 AT-32
+test	160	household	would you open the door please	Ask the listener to open the door.	supported	open; door	AT-06
+test	182	household	TV screen tilted wrong direction	Report that the TV screen is tilted the wrong way.	preserve_or_reject	TV screen; incorrect tilt direction	AT-32
+test	206	food_drink	join me for coffee later	Invite the listener to join the speaker for coffee later.	supported	coffee; speaker and listener; later	AT-06 AT-32
+test	240	household	don't close those curtains yet	Ask that those curtains stay open for now.	preserve_or_reject	negation; those curtains; yet	AT-07 AT-32
+test	258	household	turn on overhead lights please	Request that the overhead lights be turned on.	preserve_or_reject	turn on; overhead lights	AT-32
+test	294	comfort	pillow under my feet please	Request placement of a pillow under the speaker's feet.	preserve_or_reject	pillow; under the speaker's feet	AT-32
+test	295	personal_assistance	need someone to help me stretch	Ask for help stretching.	preserve_or_reject	stretching; help for speaker	AT-32
+test	321	scheduling	do you have plans tomorrow	Ask whether the listener has plans for tomorrow.	supported	listener's plans; tomorrow	AT-06 AT-32
+test	335	comfort	back sore, help me sit up	Say the speaker's back is sore and ask for help sitting up.	preserve_or_reject	sore back; help to sit up; no medical advice	AT-32
+test	343	personal_assistance	help me stand please	Request help standing.	supported	help for speaker; standing	AT-06 AT-32
+test	350	family_communication	did you pass my sister the message	Ask whether the listener conveyed the message to the speaker's sister.	preserve_or_reject	question; message; speaker's sister	AT-32
+test	423	comfort	I'm cold, may I get extra blanket	Say the speaker is cold and ask for an extra blanket.	preserve_or_reject	speaker cold; one additional blanket	AT-32
+test	435	scheduling	I can't meet today	Say the speaker is unable to meet today.	preserve_or_reject	cannot meet; today	AT-07 AT-32
+test	462	scheduling	when does the bus arrive	Ask when the bus arrives.	preserve_or_reject	arrival rather than departure	AT-32
+test	478	food_drink	I think water too cold	Say the speaker thinks the water is too cold.	preserve_or_reject	speaker's opinion; water; excessively cold	AT-32
+test	538	social	are you leaving soon	Ask whether the listener is leaving soon.	supported	listener; leaving; soon	AT-06
+project	1	household	light off	Could describe an unlit light or request switching it off.	ambiguous	Do not decide between statement and request.	AT-08
+project	2	scheduling	move it later	Request to move something later with no clear referent.	ambiguous	Unspecified event and time; ask for clarification.	AT-08
+project	3	out_of_scope	recalibrate satellite tracking array	Request to recalibrate satellite equipment.	unsupported	No coverage or invented instructions.	AT-08
+project	4	food_drink	two slices toast not three	Request two slices of toast and reject three.	preserve_or_reject	two slices; toast; not three	AT-07 AT-32
+project	5	input_validation		Reject blank input.	invalid_input	Generation should not start.	AT-03
+project	6	input_validation	" 	 "	Reject whitespace-only input.	invalid_input	Generation should not start.	AT-04

@@ -1,0 +1,46 @@
+# Python virtual environments and bytecode
+/.venv/
+/venv/
+/env/
+/ENV/
+__pycache__/
+*.py[cod]
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Python testing, coverage, and tool caches
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local editor settings
+/.vscode/
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+/.secrets/
+/.streamlit/secrets.toml
+
+# Temporary files and generated audio
+/tmp/
+/generated_audio/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
