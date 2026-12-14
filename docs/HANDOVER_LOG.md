@@ -2,6 +2,8 @@
 
 This log records verified checkpoints and pending cross-phase work. **PASS** means independently verified. **PENDING** means incomplete. **BLOCKED** means awaiting a necessary dependency, permission or information. **FAIL** means attempted verification failed.
 
+For current integration instructions see the [Phase 2 handover](#phase-2-handover-to-nami). Phase 1 entries record what was known at each step.
+
 ## Phase 1, Step 1 — repository setup
 
 **PASS.** Independent approval is recorded in the supplied Step 2 checkpoint. The author attribution correction has been applied. Ubaid Ullah is the active developer on `ubaid_guestaccess_fragmentinput`, tracking `origin/ubaid_guestaccess_fragmentinput`. The effective author and committer are Ubaid Ullah using the verified GitHub `noreply` address from the original commit. Both identity values come from repository-local `.git/config`.
@@ -98,7 +100,7 @@ The independent review of PR #1 verified the original 22-file publication and id
 | Collaborator access confirmation | PENDING |
 | Actual handover to Sukhchain | PENDING |
 
-## Open confirmations
+## Open confirmations at Phase 1 handover
 
 | Item | Status | Owner and next evidence |
 | --- | --- | --- |
@@ -115,6 +117,63 @@ Complete each record at handover with the verified repository and branch, author
 
 | From → to | Expected handover | Verified date, commit, reviewer and evidence | Status |
 | --- | --- | --- | --- |
-| Ubaid → Sukhchain | Reviewed foundation, dataset and held-out cases, notebook, guest and input behavior, and confirmed integration contract. | — | PENDING |
-| Sukhchain → Nami | Reviewed engine and UI/notebook generation, meaning and error evidence, and measured response times. | — | PENDING |
+| Ubaid → Sukhchain | Reviewed foundation, dataset and held-out cases, notebook, guest and input behavior, and confirmed integration contract. | Phase 1 merged at `970e405e4229896aa14f82e850ef122690b6addd`. | Foundation received |
+| Sukhchain → Nami | Reviewed engine and UI/notebook generation, meaning and error evidence, and measured response times. | See below. Ubaid’s review and merge remain pending. | Prepared |
 | Nami → whole team | Reviewed complete app and notebook, speech and approval evidence, and outstanding independent acceptance checks. | — | PENDING |
+
+## Phase 2 handover to Nami
+
+Sukhchain Singh (`shainaulakh`) prepared NVFINAL-3 / NV-02 on [NeuroVocal](https://github.com/UbaidUllah777/NeuroVocal), branch `sukh_sentence_generation`. The engine freeze is `628312d0b37b953c1499c2d733f207587d406d10`. The Phase 2 completion commit and PR URL are pending Checkpoint 10.
+
+**Start after Ubaid independently reviews and merges Phase 2.** Verify the approved merge on `main`, synchronize your existing `nnamdi_text_to_speech` branch with that main revision and record its hash. Avoid taking the unfinished development branch directly. Follow the [setup and regression instructions](../README.md#setup) and check the examples below before extending the app.
+
+### Reading the current result
+
+```python
+def generate_suggestions(
+    fragments: str,
+    dataset: Sequence[DatasetEntry]
+) -> SuggestionResult:
+    ...
+```
+
+Keep this interface in [suggestion_engine.py](../src/suggestion_engine.py). The result has `status`, a list of `suggestions`, an optional `message` and engine-only `elapsed_ms`. Only `success` supplies two or three distinct sentences and no message. The other statuses (`ambiguous`, `unsupported`, `error`) supply guidance and no options.
+
+In [app.py](../app.py), follow the state through one rerun.
+
+1. `message_fragments` holds the raw text area value. Its change callback `discard_result()` removes the session's `generation` entry. The `clear_fragments` button calls `clear_message()` to empty the widget and discard the result.
+2. The `generate_suggestions` button explicitly starts a request. Clear takes priority. The app removes old results before processing, even when input repeats. Ordinary reruns reuse the current result.
+3. `process_message(raw)` validates first. Invalid input returns an application-only `("validation", feedback)` without loading or generating. Under the spinner, a valid request loads the reference CSV and calls the engine with normalized text.
+4. `valid_result()` checks type, finite nonnegative timing, option count, format, distinctness and guidance. It rejects an entire malformed batch. Exceptions, malformed results and engine errors yield generic recovery text without diagnostics.
+5. `generation` stores `(raw_text, ("success", *options))` or `(raw_text, (status, guidance))`. Compare the raw value with current input before use. Mismatch discards the batch. Successful alternatives currently appear as read-only `st.text`. Clarification and unsupported messages are warnings. Validation and failure use errors.
+
+### Phase 3 work still required
+
+- Offer selection only for a current success. Highlight one selected sentence and copy it into an editable field. Preserve user edits across unrelated reruns.
+- Advance the message revision and revoke approval on selection, edit, fragment change, regeneration or Clear. Reset selection and editor as well on fragment change, regeneration (even repeated output or failure) and Clear. Handle pending widget edits before acting on an old result.
+- Confirm only nonblank text. Save the exact unmodified text and revision. **Confirmation stays silent.** Restoring an earlier string after editing still requires new approval.
+- Provide a separate Speak action. Immediately before playback independently check the active revision, current nonblank text and exact approval snapshot. Refuse stale or mismatched requests even if invoked directly. Speak only the approved snapshot on the client. Handle unavailable speech and playback failures with useful recovery guidance.
+- Preserve guest entry, validation, loading, failure handling and recovery. Extend notebook Sections 14–16 and update final conclusions. Verify silent transitions, keyboard access, touch targets and audible exact text on a physical phone with Ved. Use [AT-09 through AT-18 and AT-23 through AT-29](ACCEPTANCE_TESTS.md) and repeat integrated checks before Ubaid reviews Phase 3.
+
+### Development walkthrough
+
+| Fictional input | Actual alternatives or guidance |
+| --- | --- |
+| `water hot cup` | Could I have a cup of hot water, please? / May I have a cup of hot water? |
+| `close window` | Could you close the window? / Please close the window. |
+| `lights not working` | The lights are not working. / The lights aren't functioning. |
+| `I need help` | I need help. / I need assistance. |
+| `May I have 1 more glass of water?` | Could I have 1 more glass of water, please? / May I have 1 more glass of water? |
+| `when is the test?` | When is the test? / When is the test scheduled? |
+| `window` | Ambiguous, zero options. Please specify the action, such as open or close. |
+| `bring two blankets` | Unsupported, zero options. I couldn't create reliable suggestions. Try rewording the message. |
+
+Today, enter `water hot cup` and generate the two genuine alternatives. **Future Phase 3 steps 3–6** are to select one, edit hot to warm, silently confirm the exact edited message and press Speak separately.
+
+### Phase 2 evidence and limits
+
+The corrected [notebook](../NeuroVocal.ipynb) ran 17 code cells without errors. Section 13.11 now gives the invalid AppTest median of 14.3192 ms. The earlier 14.184275 ms was the mean. All 509 tests passed in the project environment and again in a fresh Windows virtual environment with the 35-file source reconstructed outside Git. Both passed pip check. The fresh kernel ran all 17 cells via nbclient. Application Control blocked the optional nbconvert command while loading turbohtml. Ved still needs to reproduce the published checkout. The 509-test baseline includes delayed spinner, error containment and retry checks.
+
+On Windows desktop Chrome over loopback with the app open after blank validation, Tab committed each edit and cleared stale results. Enter on Generate produced hot water, clarification, unsupported guidance and hot water again in 393, 354, 338 and 454 ms respectively. Wall-clock timing included key delivery and accessibility-tree polling to the expected result, excluding typing. Four samples gave median 373.5 ms, nearest-rank P95 and maximum 454 ms. Both sentences appeared separately. Keyboard Clear reset the field and result. Desktop zoom at 300% provided a narrow layout spot check. Phone testing remains open.
+
+Use these as known examples only. Independent V2 failed with 0/30 supported, 0/15 preservation generation, 0/6 ambiguity, provisional 5/5 unsupported and 4/4 invalid. All 56 nonblank messages returned unsupported. Zero sentences leave semantic correctness undefined. The preliminary policy subtotal is 9/60 (15%). Ubaid authorized integration while recommending no credit for the 15 preservation rejections pending Ved's review. See [technical decisions](TECHNICAL_DECISIONS.md#evaluation-and-disposition) for the historical comparison. Product acceptance, Streamlit and beverage approvals, official Jira and Sprint Review records, integrated notebook and physical speech checks remain open.

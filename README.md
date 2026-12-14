@@ -6,7 +6,7 @@ Portfolio 3 — Final Project: Prototype and Presentation
 
 **AI suggests. The user decides.**
 
-NeuroVocal is designed to turn fragmented words into sentence options. The user selects and edits an option, confirms the exact text, and chooses when to speak the approved message. The current Phase 1 build provides guest access, a labelled input field, validation and Clear.
+NeuroVocal turns some short English fragments into read-only sentence options. Guests can type, generate and clear a message. Nami will implement selection, editing, explicit confirmation and a separate Speak action in Phase 3.
 
 ## Problem and persona
 
@@ -19,14 +19,14 @@ Daniel Carter is a fictional 58-year-old former accountant with aphasia. He know
 | Jira issue | Original ID | Functionality | Points | Owner | Implementation status |
 | --- | --- | --- | ---: | --- | --- |
 | NVFINAL-1 | NV-07 | Guest access | 3 | Ubaid | Implemented and phone-tested within Phase 1 |
-| NVFINAL-2 | NV-01 | Fragment input | 3 | Ubaid | Implemented and phone-tested within Phase 1. Generation-boundary checks pending. |
-| NVFINAL-3 | NV-02 | Sentence generation | 8 | Sukhchain | Pending Phase 2 |
+| NVFINAL-2 | NV-01 | Fragment input | 3 | Ubaid | Implemented and phone-tested within Phase 1. Blank input blocked before generation. |
+| NVFINAL-3 | NV-02 | Sentence generation | 8 | Sukhchain | Bounded generation implemented. Held-out quality failed. |
 | NVFINAL-4 | NV-03 | Sentence selection | 2 | Nami | Pending Phase 3 |
 | NVFINAL-5 | NV-06 | Sentence editing | 3 | Nami | Pending Phase 3 |
 | NVFINAL-6 | NV-05 | Explicit confirmation | 2 | Nami | Pending Phase 3 |
 | NVFINAL-7 | NV-04 | Approved speech | 3 | Nami | Pending Phase 3 |
 
-Sprint 1 covers seven stories and 24 points. Formal completion remains unverified for all stories and points. NVFINAL-2 still requires evidence that blank and whitespace-only input stops the actual generation call. The [project requirements](docs/PROJECT_REQUIREMENTS.md) cover the rubric, scope and original acceptance criteria.
+Sprint 1 covers seven stories and 24 points. Formal completion remains unverified for all stories and points. The [project requirements](docs/PROJECT_REQUIREMENTS.md) cover the rubric, scope and original acceptance criteria.
 
 ## Team and responsibilities
 
@@ -47,47 +47,19 @@ Python 3.13.7, Streamlit, Jupyter Notebook with ipykernel and nbconvert, CSV, py
 
 ## Repository structure
 
-```text
-NeuroVocal/
-├── .gitattributes
-├── .gitignore
-├── README.md
-├── TEAM_PLAN.md
-├── app.py
-├── NeuroVocal.ipynb
-├── dataset.csv
-├── requirements.txt
-├── docs/
-│   ├── ACCEPTANCE_TESTS.md
-│   ├── DATASET_SOURCE.md
-│   ├── HANDOVER_LOG.md
-│   ├── PROJECT_REQUIREMENTS.md
-│   └── TECHNICAL_DECISIONS.md
-├── scripts/
-│   ├── dataset_curation.tsv
-│   └── prepare_dataset.py
-├── src/
-│   ├── __init__.py
-│   ├── dataset_loader.py
-│   └── input_processing.py
-└── tests/
-    ├── fixtures/
-    │   └── evaluation_cases.csv
-    ├── test_app_guest.py
-    ├── test_app_input.py
-    ├── test_dataset.py
-    └── test_input.py
-```
-
-The publication manifest contains 23 files. [`.gitattributes`](.gitattributes) preserves the verified bytes of both CSVs and the notebook during Git checkout.
+- [app.py](app.py) provides the guest screen. [src](src) contains validation, loading, evidence, grammar and generation modules.
+- [NeuroVocal.ipynb](NeuroVocal.ipynb) and [dataset.csv](dataset.csv) support the walkthrough.
+- [tests](tests) contains regression checks and the historical fixture. [scripts](scripts) contains dataset preparation and the historical V1 evaluator.
+- [docs](docs) records requirements, provenance, decisions, evidence and handover. The [V1 report](docs/GENERATION_EVALUATION.md) describes the earlier engine only.
 
 ## Setup
 
-Clone the repository and check out a branch or commit that contains the Phase 1 foundation before running the setup commands. After the authorized Phase 1 merge, `main` will contain the reviewed implementation described below.
+Use the published Phase 2 revision for this walkthrough. Until Ubaid merges Phase 2, the development branch contains the frozen engine and may predate the final notebook and documentation. After merge, use approved `main`.
 
 ```bash
 git clone https://github.com/UbaidUllah777/NeuroVocal.git
 cd NeuroVocal
+git switch sukh_sentence_generation  # before the Phase 2 merge
 ```
 
 From that checkout, use **Python 3.13.7 on Windows**, the tested environment.
@@ -122,23 +94,23 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-The direct pins support reproducibility. Final clean-environment installation and reproduction remain pending.
+The direct pins leave transitive versions open. Use a fresh environment to check a new installation.
 
-## Run the Phase 1 app
+## Run the Phase 2 app
 
-From the repository root with `.venv` activated, run:
+From the repository root in PowerShell, run
 
-```bash
-python -m streamlit run app.py --server.address=127.0.0.1 --browser.gatherUsageStats=false
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1 --browser.gatherUsageStats=false
 ```
 
-Open `http://localhost:8501`. The app opens directly to the communication screen without login.
+Open `http://127.0.0.1:8501` without signing in. Use fictional examples.
 
-1. Enter a fictional example such as `Need water`, `Water hot cup`, `No visitors` or `Want 2 cups`.
-2. Select **Check message** and read the validation feedback. An empty or whitespace-only message asks you to enter a few words.
-3. Select **Clear** and confirm that the input and feedback reset.
+1. Enter `water hot cup` and press **Generate suggestions**. Expect two requests for a cup of hot water. Try `close window` or `lights not working`.
+2. Change the input and Tab out. The previous result clears. Generate with `window` for clarification or `bring two blankets` for rewording guidance.
+3. Press **Clear** to remove input and results. Generating with blank input shows validation feedback.
 
-**Generate suggestions** stays disabled until Phase 2. The current check validates input, and the reference records are examples from the dataset.
+Every valid explicit request loads `dataset.csv`. Reviewed row content enables grammatical patterns. The engine checks candidate sentences against the interpreted meaning and returns two or three alternatives when supported. Unfamiliar combinations often fail.
 
 ### Mobile testing
 
@@ -158,17 +130,16 @@ Open `http://YOUR_PRIVATE_IP:8501` in the phone browser. This academic prototype
 4. Restart the kernel.
 5. Select **Run All**.
 
-For a command-line run from the repository root in Git Bash, activate `.venv`, register the kernel inside it and save the executed copy to an ignored directory.
+For a command-line run from the root, activate the project environment and register its kernel. This PowerShell example writes an executed copy outside the checkout. Choose an unused output name.
 
-```bash
+```powershell
 python -m ipykernel install --sys-prefix --name neurovocal --display-name "Python (NeuroVocal .venv)"
-mkdir -p tmp/notebook
-python -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=neurovocal \
-  --ExecutePreprocessor.timeout=60 --output-dir=tmp/notebook \
-  --output=NeuroVocal.executed.ipynb NeuroVocal.ipynb
+python -B -c "import nbformat as nf; from nbclient import NotebookClient; n=nf.read('NeuroVocal.ipynb',4); NotebookClient(n,kernel_name='neurovocal',timeout=90).execute(); nf.validate(n); nf.write(n,'../NeuroVocal.executed.ipynb')"
 ```
 
-The current notebook has 25 cells, including seven executable code cells. It loads 106 references in seven categories and passes seven structural data checks. Phases 2 and 3 will extend this same notebook. Final integrated notebook acceptance remains pending. [IPython kernel setup](https://ipython.readthedocs.io/en/stable/install/kernel_install.html) · [nbconvert usage](https://nbconvert.readthedocs.io/en/latest/usage.html)
+The fresh Windows installation ran the notebook through nbclient, installed with the pinned tooling. On the test machine Windows Application Control blocked a turbohtml DLL during optional nbconvert startup. Leave device policy in place.
+
+The Phase 2 notebook has 47 cells, including 17 code cells. Section 13 uses the production engine and reports historical results without running private evaluations. Final integrated execution remains pending. [IPython kernel setup](https://ipython.readthedocs.io/en/stable/install/kernel_install.html) · [nbconvert usage](https://nbconvert.readthedocs.io/en/latest/usage.html)
 
 ## Dataset and attribution
 
@@ -178,15 +149,10 @@ Humans wrote the original communications for hypothetical AAC scenarios. The sou
 
 ## Automated tests and acceptance
 
-```bash
-python -m pytest -q
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -ra -p no:cacheprovider
 ```
 
-The local baseline is **47 passing tests** across 18 dataset, three guest-access, 17 input-validation and nine application integration cases. The [acceptance plan](docs/ACCEPTANCE_TESTS.md) tracks separate product evidence. AT-01 and AT-02 are approved on Phase 1 evidence and require regression on the final integrated build. The other 31 scenarios remain pending.
+The 509 regression tests check implemented behavior. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
 
-## Current limitations and handover
-
-- Generation, selection, editing, explicit confirmation and client-device speech remain pending. Generation quality and response time have yet to be measured.
-- The planned `water hot cup` scenario still needs meaningful engine coverage. Its exact input and example sentences were absent from the original corpus downloads.
-- Complete accessibility compliance and clinical effectiveness have yet to be established. Use fictional inputs for academic demonstrations.
-- Final integrated regression and clean-environment reproduction remain pending. Phase 2 starts after review and an authorized merge into `main`. See the [Phase 2 handover](docs/TECHNICAL_DECISIONS.md#phase-2-handover-for-sukhchain).
+See the [acceptance matrix](docs/ACCEPTANCE_TESTS.md) and [Phase 3 handover](docs/HANDOVER_LOG.md#phase-2-handover-to-nami). Physical-device regression, integrated speech, accessibility review and Product Owner acceptance remain open.

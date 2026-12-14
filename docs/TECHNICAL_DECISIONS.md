@@ -8,6 +8,27 @@ Streamlit replaces the proposed mobile-first responsive React implementation bec
 
 Use fictional inputs for demos and tests. Publish external reference data only with verified reuse and redistribution rights. Keep secrets, student IDs, private contact details, private course materials and identifiable records out of committed files and evidence. Check screenshots and notebook outputs before sharing. The prototype needs no service split, database, sign-in, paid API or large-model training.
 
+## Frozen Phase 2 decision
+
+Ubaid authorized completing the academic integration with the existing engine. Keep the public suggestion contract below stable for Nami. The Phase 1 proposals and handover instructions below describe the starting design. Generate has replaced Check message. See the [current application contract](HANDOVER_LOG.md#phase-2-handover-to-nami).
+
+On a valid request the app loads the approved CSV. The deterministic rules in `reference_evidence.py` match reviewed content across category, fragment, original sentence and intended meaning. Removing the close-window evidence in memory disables that request. Of 106 rows, 80 supply evidence. The engine supports 77 reference fragments (72.64%) and rejects 29. These are development measurements.
+
+`semantic_parser.py` maps supported constructions to structured frames. `sentence_realizer.py` constructs and reads back options. `suggestion_engine.py` compares frames and filters duplicates. It returns two or three verified alternatives, clarification, conservative rejection or safe failure. Shared grammatical assumptions can miss an incorrect interpretation. Vocabulary and combinations are limited. There is no trained neural language model or embedding retrieval.
+
+### Evaluation and disposition
+
+| Measurement | V1 | Independent V2.0 |
+| --- | ---: | ---: |
+| Cases executed | 36 | 60 |
+| Supported generation | 0/15 | 0/30 |
+| Suggestions returned | 0 | 0 |
+| Preliminary policy subtotal | 19/36 | 9/60 (15%) |
+
+The [historical V1 report](GENERATION_EVALUATION.md) belongs to `11ca331042d4bd3ec4f7e426ffc5d7eaf980b6eb`. Its evaluator's structural expression incorrectly excluded the letter n. That downstream defect cannot explain zero generated options. The two evaluations used different sets. Policy counts include rejection and validation, so comparing them as sentence accuracy would mislead.
+
+Frozen V2 (`628312d0b37b953c1499c2d733f207587d406d10`) returned unsupported for all 56 nonblank inputs. Meaning-preservation generation was 0/15, ambiguity handling 0/6, unsupported handling provisionally 5/5 and invalid prevention 4/4. Sentence-level correctness is undefined. The team target of 24/30 supported cases failed. The 509 regression checks do not demonstrate generalization. Ubaid recommends withholding credit for all 15 preservation rejections pending Ved's human review. Cases are now exposed. Any separately authorized redesign after integration requires fresh independent evidence.
+
 ## Verified Step 3 development environment
 
 On Windows, the dedicated `.venv` runs Python 3.13.7 with pip 25.2 and excludes the base interpreter's site-packages. Use `.venv\Scripts\python.exe` explicitly for dependency and tooling commands. [requirements.txt](../requirements.txt) pins the four verified direct dependencies.
@@ -24,6 +45,8 @@ Use the standard library for CSV, paths, data classes, regular expressions, JSON
 Imports and `pip check` succeeded. Headless Streamlit on localhost, notebook execution with a temporary local kernel and HTML export, and a deterministic pytest case all completed. See the [handover log](HANDOVER_LOG.md#phase-1-step-3--reproducible-python-environment) for observed outcomes and warnings. Application acceptance remains pending.
 
 ## Proposed future repository structure
+
+The following proposals and Phase 2 instructions record the Phase 1 plan. See the [README](../README.md) for the implemented layout.
 
 ```text
 NeuroVocal/
@@ -153,7 +176,7 @@ Text equality alone cannot make an earlier approval valid again. Page load, gene
 
 Step 4 selected Imagine AAC by Keith Vertanen and Per Ola Kristensson under CC BY 4.0. Its human-authored utterances depict hypothetical communication situations. The 106 reference entries use the original train split. The separate evaluation file holds 30 test-split cases and six identified artificial probes. The [dataset source](DATASET_SOURCE.md) documents original wording, source IDs and hashes, adaptations, the two reviewed near matches and reproduction.
 
-Each reference row has one original sentence and an annotation of intent. Phase 2 will choose how to produce two or three meaningful options for supported inputs. Use the evaluation fixture after selecting the approach. Phase 2 measurements will cover actual support, meaning preservation, safe rejection and response time. Rules or retrieval should be evaluated without training-accuracy claims.
+Each row has one original sentence and an intent annotation. See the [frozen decision](#frozen-phase-2-decision) for the measured outcomes.
 
 ## Generation approaches for Phase 2
 
@@ -164,12 +187,10 @@ Each reference row has one original sentence and an annotation of intent. Phase 
 | TF-IDF and cosine similarity | Can rank unseen surface variations. Similarity alone cannot establish compatible meaning, especially after a change in negation or quantity. | Adds vectorization and potentially a library. A small corpus may be fast. Fix preprocessing, reference data and versions for repeatability. |
 | Lightweight pretrained language model | Broader phrasing flexibility with less predictable output. Needs strict validation against invented details and stronger fallback checks. | Model weights and runtime add download size, latency variation and integration effort. Reproduction depends on pinning the model and environment. |
 
-Start evaluation with controlled templates or curated dataset-backed matching. Require compatibility checks for important intent details before returning suggestions. A high score cannot justify an option that contradicts input negation or changes a quantity. Measure latency on actual inputs. Treat roughly three seconds as an early target.
+These were design alternatives. Changes to negation, quantities or other intent details remain unacceptable. The approximate application target remains three seconds.
 
 ## Decisions and evidence still pending
 
 - Confirm the Streamlit substitution with the Product Owner/team and repeat the phone-browser checks on the final integrated build.
-- Independently review the curated coverage, loader and implemented fragment normalization. Verify validator use at the future generation boundary.
-- Review and refine the proposed cross-phase contracts with the three developers.
-- Select and evaluate generation in Phase 2 and the client speech mechanism in Phase 3.
-- Measure latency, confirm device compatibility and record integrated checks in the [acceptance plan](ACCEPTANCE_TESTS.md) and [handover log](HANDOVER_LOG.md).
+- Koushik still needs to decide on the bounded beverage convention (interpreting fragments such as `water hot cup` as requests for the speaker) and separately on product acceptance.
+- Ved reviews meaning and recovery guidance. Ubaid reviews the Phase 2 PR before merge. Nami verifies client speech after integration. Record the final device and timing checks in the [acceptance matrix](ACCEPTANCE_TESTS.md).
