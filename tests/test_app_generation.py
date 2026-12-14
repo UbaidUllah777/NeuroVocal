@@ -16,6 +16,11 @@ from src.suggestion_engine import SuggestionResult
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
 
+def suggestions(app):
+    """Phase 3 shows each suggestion as a tappable option button."""
+    return [b.label for b in app.button if b.key and b.key.startswith("option_")]
+
+
 @pytest.fixture
 def app():
     return AppTest.from_file(str(APP)).run()
@@ -25,9 +30,9 @@ def submit(app, text):
     app.text_area[0].set_value(text)
     app.button(key="generate_suggestions").click().run()
     assert not app.exception and not app.get("audio")
-    assert {b.label for b in app.button} == {"Generate suggestions", "Clear"}
+    assert {b.label for b in app.button} - set(suggestions(app)) == {"Generate suggestions", "Clear"}
     assert not app.radio and not app.checkbox and not app.selectbox
-    return [item.value for item in app.text]
+    return suggestions(app)
 
 
 @pytest.mark.parametrize("text, options", [
@@ -60,7 +65,7 @@ def test_reruns_and_explicit_regeneration(app, monkeypatch):
     monkeypatch.setattr(suggestion_engine, "generate_suggestions", spy)
     first = submit(app, "water hot cup")
     app.run()
-    assert [item.value for item in app.text] == first
+    assert suggestions(app) == first
     spy.assert_called_once()
     assert submit(app, "water hot cup") == first
     assert submit(app, " I  need help ") != first
@@ -105,7 +110,7 @@ def test_failure_drops_previous_batch_and_clear_resets(app, monkeypatch, bad):
     assert len(app.error) == 1 and "try again" in app.error[0].value
     assert "private" not in app.error[0].value and not app.warning
     app.button(key="clear_fragments").click().run()
-    assert not app.text and not app.error and app.text_area[0].value == ""
+    assert not suggestions(app) and not app.error and app.text_area[0].value == ""
     assert "generation" not in app.session_state
     fake.assert_called_once()
 

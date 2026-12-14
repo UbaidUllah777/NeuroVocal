@@ -177,3 +177,22 @@ The corrected [notebook](../NeuroVocal.ipynb) ran 17 code cells without errors. 
 On Windows desktop Chrome over loopback with the app open after blank validation, Tab committed each edit and cleared stale results. Enter on Generate produced hot water, clarification, unsupported guidance and hot water again in 393, 354, 338 and 454 ms respectively. Wall-clock timing included key delivery and accessibility-tree polling to the expected result, excluding typing. Four samples gave median 373.5 ms, nearest-rank P95 and maximum 454 ms. Both sentences appeared separately. Keyboard Clear reset the field and result. Desktop zoom at 300% provided a narrow layout spot check. Phone testing remains open.
 
 Use these as known examples only. Independent V2 failed with 0/30 supported, 0/15 preservation generation, 0/6 ambiguity, provisional 5/5 unsupported and 4/4 invalid. All 56 nonblank messages returned unsupported. Zero sentences leave semantic correctness undefined. The preliminary policy subtotal is 9/60 (15%). Ubaid authorized integration while recommending no credit for the 15 preservation rejections pending Ved's review. See [technical decisions](TECHNICAL_DECISIONS.md#evaluation-and-disposition) for the historical comparison. Product acceptance, Streamlit and beverage approvals, official Jira and Sprint Review records, integrated notebook and physical speech checks remain open.
+
+## Phase 3 — selection, editing, confirmation and speech
+
+Nami implemented NVFINAL-4 / NV-03, NVFINAL-5 / NV-06, NVFINAL-6 / NV-05 and NVFINAL-7 / NV-04 on `nnamdi_text_to_speech`, starting from `main` at `a1b727cb9eb502644bb8aec1849ec813a87192f6`. The work was test-driven: each behavior had a failing test before its implementation.
+
+- [message_state.py](../src/message_state.py) holds the message state as immutable data with pure transitions: `select`, `edit`, `confirm`, `fragments_changed`, `generation_started`, `suggestions_ready`, `reset` and `is_approved`. It has no Streamlit imports.
+- [text_to_speech.py](../src/text_to_speech.py) provides `request_speech`, the only path to playback. It checks approval itself and hands only the approved snapshot to playback. The browser speaks it with the Web Speech API and reports unavailable, blocked or failed speech in plain language.
+- [app.py](../app.py) shows suggestions as large option buttons, an editor, Confirm and a separate Speak button. Select, Confirm and Speak apply any edit sent with the same action before acting, so a stale approval cannot be spoken.
+- The interface uses a four-step layout and the bundled Atkinson Hyperlegible Next typeface ([OFL](../static/fonts/OFL.txt)), configured in [.streamlit/config.toml](../.streamlit/config.toml).
+
+### Evidence
+
+- macOS, Python 3.14.10 (3.13.7 was unavailable on this machine), pinned requirements, `pip check` clean. Full suite: **582 passed** (509 baseline plus 73 new, including 8 voice-choice tests that run the browser JavaScript in Node.js and are skipped where Node is unavailable). The 43 baseline app tests that read suggestions as `st.text` now read option buttons. Their assertions are unchanged.
+- New tests map to AT-09, AT-10, AT-11, AT-12, AT-14 to AT-17, AT-23 to AT-27 and the server-side parts of AT-13, AT-18 and AT-28.
+- Headless Chrome on localhost at 390 px and 1280 px widths ran the journey `water hot cup`, select the first option, edit hot to warm, Confirm, Speak. Speak stayed disabled until Confirm. The browser reported speech start and completion. The option buttons measured 309 × 61 px and 309 × 89 px at 390 px.
+
+### Still open
+
+Audible playback on a physical phone (AT-13, including iOS Safari), simulated speech failure on a device (AT-18), physical touch targets (AT-28), the keyboard-only run (AT-29) with Ved, notebook Sections 14–16, Ubaid's independent review and the merge.

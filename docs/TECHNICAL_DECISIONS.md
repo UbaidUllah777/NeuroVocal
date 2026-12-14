@@ -194,3 +194,19 @@ These were design alternatives. Changes to negation, quantities or other intent 
 - Confirm the Streamlit substitution with the Product Owner/team and repeat the phone-browser checks on the final integrated build.
 - Koushik still needs to decide on the bounded beverage convention (interpreting fragments such as `water hot cup` as requests for the speaker) and separately on product acceptance.
 - Ved reviews meaning and recovery guidance. Ubaid reviews the Phase 2 PR before merge. Nami verifies client speech after integration. Record the final device and timing checks in the [acceptance matrix](ACCEPTANCE_TESTS.md).
+
+## Phase 3 design and future migration
+
+Message state and the speech gate are plain Python with no Streamlit imports. Streamlit only maps widget events to `src.message_state` transitions and renders the result. Speech runs in the guest's browser through the Web Speech API. The server never produces audio and never needs a speech dependency. iOS Safari only allows speech that starts inside a user gesture, so a silent primer runs on the Speak tap itself. Confirm never touches speech.
+
+The planned stack is Next.js, Django, Redis and PostgreSQL. This design maps onto it as follows:
+
+| Concern | Prototype | Planned stack |
+| --- | --- | --- |
+| Transitions and approval rules | `src/message_state.py` | Imported unchanged by Django services or views |
+| Speech gate | `request_speech` in `src/text_to_speech.py` | Django endpoint that returns the approved snapshot or a refusal |
+| Per-guest session state | `st.session_state` | Redis, keyed by guest session, with the revision as an optimistic-concurrency check |
+| Saved phrases and history (E7, future backlog) | Not stored | PostgreSQL |
+| Interface and speech playback | Streamlit with Web Speech API | Next.js client components using the same Web Speech API and design tokens |
+
+**Voice choice.** `pickVoice` in [text_to_speech.py](../src/text_to_speech.py) runs in the browser. It ranks English voices by natural or neural, then premium, then enhanced, then the user's English region, and excludes novelty voices. Cloud voices (`localService` false) send message text to Google or Microsoft and are excluded unless `allow_network_voices=True`. For more realistic voices in the planned stack, self-hosted Kokoro-82M (Apache-2.0 weights) keeps text on the team's server. Cloud free tiers such as Azure AI Speech F0 would need team approval for sending users' messages to a third party.
