@@ -163,6 +163,6 @@ Humans wrote the original communications for hypothetical AAC scenarios. The sou
 .\.venv\Scripts\python.exe -B -m pytest -ra -p no:cacheprovider
 ```
 
-The 584 regression tests check implemented behavior, including 75 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate and voice choice. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
+The 592 regression tests check implemented behavior, including 83 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate, voice choice and browser playback reliability. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
 
 See the [acceptance matrix](docs/ACCEPTANCE_TESTS.md) and [Phase 3 handover](docs/HANDOVER_LOG.md#phase-2-handover-to-nami). Physical-device regression, integrated speech, accessibility review and Product Owner acceptance remain open.

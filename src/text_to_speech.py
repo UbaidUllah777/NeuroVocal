@@ -108,6 +108,11 @@ def client_speech_html(text: str, nonce: int, allow_network_voices: bool = False
   const Utterance = host.SpeechSynthesisUtterance;
   if (!synth || !Utterance) {{ show(messages.unavailable, "error"); return; }}
   const allowNetwork = {_js(bool(allow_network_voices))};
+  // The newest Speak request wins. An older request that is still loading
+  // voices, or whose status box a rerun removed, must never speak.
+  const request = {int(nonce)};
+  host.__nvLatest = request;
+  const current = () => host.__nvLatest === request && box.isConnected !== false;
   const loadVoices = () => new Promise((resolve) => {{
     const ready = synth.getVoices();
     if (ready.length) {{ resolve(ready); return; }}
@@ -117,22 +122,45 @@ def client_speech_html(text: str, nonce: int, allow_network_voices: bool = False
     setTimeout(finish, 1000);
   }});
   loadVoices().then((voices) => {{
+    if (!current()) return;
     const chosen = pickVoice(voices, navigator.language, allowNetwork);
     let started = false;
+    let settle;
+    const finished = new Promise((resolve) => {{ settle = resolve; }});
     const utterance = new Utterance(text);
     if (chosen) {{ utterance.voice = chosen; utterance.lang = chosen.lang; }} else {{ utterance.lang = "en"; }}
     utterance.rate = 0.95;
     utterance.onstart = () => {{ started = true; show("Speaking your message…", "busy"); }};
-    utterance.onend = () => show(chosen ? "Spoken aloud. Voice: " + chosen.name + "." : "Spoken aloud.", "done");
+    utterance.onend = () => {{
+      settle();
+      show(chosen ? "Spoken aloud. Voice: " + chosen.name + "." : "Spoken aloud.", "done");
+    }};
     utterance.onerror = (event) => {{
+      settle();
       if (event.error === "interrupted" || event.error === "canceled") return;
       show(event.error === "not-allowed" ? messages.blocked : messages.failed, "error");
     }};
-    synth.cancel();
-    synth.speak(utterance);
-    setTimeout(() => {{
-      if (!started && !synth.speaking && !synth.pending) show(messages.failed, "error");
-    }}, 5000);
+    const begin = () => {{
+      if (!current()) return;
+      host.__nvActive = finished;
+      finished.then(() => {{ if (host.__nvActive === finished) host.__nvActive = null; }});
+      synth.speak(utterance);
+      // Chrome can accept an utterance and never start it. Report that
+      // instead of leaving "Starting speech…" on screen.
+      setTimeout(() => {{
+        if (!started && current()) {{ synth.cancel(); show(messages.failed, "error"); }}
+      }}, 4000);
+    }};
+    // Cancel only an earlier NeuroVocal message, never the silent primer.
+    // Chrome drops a speak() that immediately follows cancel(), so wait until
+    // the cancelled message reports its end before speaking.
+    const previous = host.__nvActive;
+    if (previous) {{
+      synth.cancel();
+      Promise.race([previous, new Promise((resolve) => setTimeout(resolve, 600))]).then(begin);
+    }} else {{
+      begin();
+    }}
   }});
 }})();
 </script>
@@ -140,7 +168,7 @@ def client_speech_html(text: str, nonce: int, allow_network_voices: bool = False
 
 
 def speech_unlock_html(button_key: str) -> str:
-    """Silently prime speech inside the Speak tap, as iOS Safari requires a gesture."""
+    """Silently prime speech inside the first Speak tap, as iOS Safari requires a gesture."""
     selector = _js(f".st-key-{button_key} button")
     return f"""
 <script>
@@ -151,6 +179,10 @@ def speech_unlock_html(button_key: str) -> str:
   host.__neurovocalUnlock = true;
   host.document.addEventListener("click", (event) => {{
     if (!event.target.closest || !event.target.closest({selector})) return;
+    // One gesture-started utterance unlocks speech for the page. Priming on
+    // every tap would delay each message and collide with playback.
+    if (host.__neurovocalPrimed) return;
+    host.__neurovocalPrimed = true;
     const primer = new host.SpeechSynthesisUtterance(" ");
     primer.volume = 0;
     host.speechSynthesis.speak(primer);
