@@ -202,3 +202,21 @@ def test_user_edit_survives_unrelated_reruns(app):
     editor(app).set_value(WARM).run()
     app.run()
     assert editor(app).value == WARM
+
+
+def selection_announcements(app):
+    return [m.value for m in app.markdown if "nv-sr-only" in m.value]
+
+
+def test_selection_is_announced_to_screen_readers(app):  # AT-09 accessibility
+    assert not selection_announcements(app)
+    select(app, 1)
+    [announcement] = selection_announcements(app)
+    assert 'role="status"' in announcement and f"Selected: {HOT[1]}" in announcement
+    select(app, 0)
+    assert f"Selected: {HOT[0]}" in selection_announcements(app)[0]
+
+
+def test_screen_reader_text_is_visually_hidden_not_removed(app):
+    styles = " ".join(h.proto.body for h in app.get("html"))
+    assert ".nv-sr-only" in styles and "clip-path: inset(50%)" in styles

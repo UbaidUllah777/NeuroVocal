@@ -185,14 +185,19 @@ Nami implemented NVFINAL-4 / NV-03, NVFINAL-5 / NV-06, NVFINAL-6 / NV-05 and NVF
 - [message_state.py](../src/message_state.py) holds the message state as immutable data with pure transitions: `select`, `edit`, `confirm`, `fragments_changed`, `generation_started`, `suggestions_ready`, `reset` and `is_approved`. It has no Streamlit imports.
 - [text_to_speech.py](../src/text_to_speech.py) provides `request_speech`, the only path to playback. It checks approval itself and hands only the approved snapshot to playback. The browser speaks it with the Web Speech API and reports unavailable, blocked or failed speech in plain language.
 - [app.py](../app.py) shows suggestions as large option buttons, an editor, Confirm and a separate Speak button. Select, Confirm and Speak apply any edit sent with the same action before acting, so a stale approval cannot be spoken.
+- When an option is selected, a visually hidden status line announces it to screen readers.
+- The browser picks the most natural local English voice (natural, premium or enhanced) and skips novelty voices. Cloud voices are off by default because they would send the message to Google or Microsoft.
+- [NeuroVocal.ipynb](../NeuroVocal.ipynb) Sections 14–16 demonstrate the state rules, the speech gate, the browser playback script and the end-to-end journey in the real app. Sections 17–18 now give current verification and conclusions. The generation limitations are unchanged. The only change to earlier sections is the last sentence of 13.12, which now points to the Phase 3 sections.
 - The interface uses a four-step layout and the bundled Atkinson Hyperlegible Next typeface ([OFL](../static/fonts/OFL.txt)), configured in [.streamlit/config.toml](../.streamlit/config.toml).
 
 ### Evidence
 
-- macOS, Python 3.14.10 (3.13.7 was unavailable on this machine), pinned requirements, `pip check` clean. Full suite: **582 passed** (509 baseline plus 73 new, including 8 voice-choice tests that run the browser JavaScript in Node.js and are skipped where Node is unavailable). The 43 baseline app tests that read suggestions as `st.text` now read option buttons. Their assertions are unchanged.
+- macOS, Python 3.14.10 (3.13.7 was unavailable on this machine), pinned requirements, `pip check` clean. Full suite: **584 passed** (509 baseline plus 75 new). Of the 8 voice-choice tests, 7 run the browser JavaScript in Node.js and are skipped where Node is unavailable. The 43 baseline app tests that read suggestions as `st.text` now read option buttons. Their assertions are unchanged.
 - New tests map to AT-09, AT-10, AT-11, AT-12, AT-14 to AT-17, AT-23 to AT-27 and the server-side parts of AT-13, AT-18 and AT-28.
 - Headless Chrome on localhost at 390 px and 1280 px widths ran the journey `water hot cup`, select the first option, edit hot to warm, Confirm, Speak. Speak stayed disabled until Confirm. The browser reported speech start and completion. The option buttons measured 309 × 61 px and 309 × 89 px at 390 px.
+- Headless Chrome keyboard-only run at 390 px. Tab reached the fragment box, Generate, the first option, the editor, Confirm and Speak in that order, with visible focus on each. Enter and Space completed the journey. The screen-reader status announced the selection, and the browser reported the exact edited text as spoken with the local Samantha voice. Nobody listened, so this is not audible verification.
+- Notebook: fresh-kernel nbclient execution of all 58 cells, including 23 code cells, with no errors and nbformat validation passed. Earlier sections show macOS timings and Python 3.14.10 from this run.
 
 ### Still open
 
-Audible playback on a physical phone (AT-13, including iOS Safari), simulated speech failure on a device (AT-18), physical touch targets (AT-28), the keyboard-only run (AT-29) with Ved, notebook Sections 14–16, Ubaid's independent review and the merge.
+Audible playback on a physical phone (AT-13, including iOS Safari), simulated speech failure on a device (AT-18), physical touch targets (AT-28), Ved's manual keyboard-only run (AT-29), a Windows Run All of the notebook (AT-20), Ubaid's independent review and the merge.

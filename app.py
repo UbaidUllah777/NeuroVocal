@@ -1,5 +1,6 @@
 """NeuroVocal: type fragments, choose a sentence, edit, confirm, then speak it."""
 
+from html import escape
 from math import isfinite
 from pathlib import Path
 import re
@@ -162,6 +163,16 @@ st.html(
         }
 
         [data-testid="stAppDeployButton"] { display: none; }
+
+        /* Read by screen readers, hidden from view. */
+        .nv-sr-only {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
 
         [data-testid="stMainBlockContainer"] {
             max-width: 42rem;
@@ -443,6 +454,13 @@ with st.container(key="neurovocal_suggestions", gap="small"):
                     st.button(option, key=f"option_{index}", on_click=on_select, args=(index,),
                               type="primary" if chosen else "secondary", width="stretch",
                               icon=":material/check_circle:" if chosen else None)
+                if state.selected is not None:
+                    st.markdown(
+                        '<span class="nv-sr-only" role="status" aria-live="polite">'
+                        f"Selected: {escape(state.options[state.selected])} "
+                        "It is now in the Final message box.</span>",
+                        unsafe_allow_html=True,
+                    )
             elif status in ("ambiguous", "unsupported"):
                 st.warning(items[0])
             else:

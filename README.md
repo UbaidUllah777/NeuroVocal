@@ -149,7 +149,7 @@ python -B -c "import nbformat as nf; from nbclient import NotebookClient; n=nf.r
 
 The fresh Windows installation ran the notebook through nbclient, installed with the pinned tooling. On the test machine Windows Application Control blocked a turbohtml DLL during optional nbconvert startup. Leave device policy in place.
 
-The Phase 2 notebook has 47 cells, including 17 code cells. Section 13 uses the production engine and reports historical results without running private evaluations. Final integrated execution remains pending. [IPython kernel setup](https://ipython.readthedocs.io/en/stable/install/kernel_install.html) · [nbconvert usage](https://nbconvert.readthedocs.io/en/latest/usage.html)
+The integrated notebook has 58 cells, including 23 code cells. Section 13 uses the production engine and reports historical results without running private evaluations. Sections 14–16 demonstrate selection, editing, confirmation, the speech gate and the end-to-end journey in the real app. All 23 code cells ran without errors in a fresh kernel on macOS with Python 3.14.10. A Windows Run All on the tested environment remains to be repeated. [IPython kernel setup](https://ipython.readthedocs.io/en/stable/install/kernel_install.html) · [nbconvert usage](https://nbconvert.readthedocs.io/en/latest/usage.html)
 
 ## Dataset and attribution
 
@@ -163,6 +163,6 @@ Humans wrote the original communications for hypothetical AAC scenarios. The sou
 .\.venv\Scripts\python.exe -B -m pytest -ra -p no:cacheprovider
 ```
 
-The 582 regression tests check implemented behavior, including 73 Phase 3 tests for selection, editing, confirmation, the speech gate and voice choice. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
+The 584 regression tests check implemented behavior, including 75 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate and voice choice. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
 
 See the [acceptance matrix](docs/ACCEPTANCE_TESTS.md) and [Phase 3 handover](docs/HANDOVER_LOG.md#phase-2-handover-to-nami). Physical-device regression, integrated speech, accessibility review and Product Owner acceptance remain open.
