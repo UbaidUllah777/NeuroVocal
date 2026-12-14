@@ -52,11 +52,11 @@ Technical work goes from Ubaid to Sukhchain to Nami. Independent QA and document
 
 ### Phase 2 — Sukhchain, December 14, 2026
 
-Start from reviewed `main` after the authorized Phase 1 merge. Evaluate and implement the suggestion engine. Verify meaning preservation and failure handling, integrate with Streamlit, extend the notebook and measure actual response times. Test, obtain independent review, merge with authorization and hand over to Nami. [Phase 2 handover](docs/TECHNICAL_DECISIONS.md#phase-2-handover-for-sukhchain)
+Phase 1 merged. Sukhchain integrated the frozen engine, tests, notebook and documentation. Independent generation quality failed. Ubaid authorized completing this bounded prototype while NVFINAL-3 remains open. Ubaid independently reviews the Phase 2 pull request and merges only after approval.
 
 ### Phase 3 — Nami, December 15, 2026
 
-Synchronize with reviewed `main`. Implement selection, editing, confirmation and invalidation, then integrate actual client-device speech. Complete the app and notebook integration, run end-to-end tests, obtain independent review and merge with authorization.
+After Ubaid merges Phase 2, synchronize `nnamdi_text_to_speech` with approved `main`. Implement selection, editing, confirmation and invalidation, then integrate actual client-device speech. Complete the app and notebook integration, run end-to-end tests, submit for Ubaid’s independent review and let him merge the approved increment. The team then verifies the complete prototype. Further generation improvements require separate authorization after integration.
 
 ### Phase 4 — Whole team, December 16, 2026
 
@@ -84,6 +84,8 @@ A technical handover can be approved while cross-phase acceptance is pending. Fo
 
 ## Deliverables and current status
 
+See the [Phase 2 handover](docs/HANDOVER_LOG.md#phase-2-handover-to-nami) for current results. The step records below describe the Phase 1 build at each review.
+
 The technical submission includes the public repository, a working Streamlit app, an executed notebook, the CSV and its actual source documentation, source and tests, README instructions and dependency requirements. The team will submit slides, board and Scrum Summary PDFs, plus genuine Jira evidence, the recording link and contribution records. See the [submission requirements](docs/PROJECT_REQUIREMENTS.md#presentation-and-submission).
 
 Steps 1–3 are **PASS** per the supplied independent review. The isolated Windows `.venv` uses Python 3.13.7 and pip 25.2. [Direct dependencies](requirements.txt) pin Streamlit 1.68.0, ipykernel 7.4.0, nbconvert 7.18.0 and pytest 9.2.0. All four imports and `pip check` succeeded. Streamlit returned local HTTP 200 and shut down cleanly, the `.venv` kernel evaluated a temporary notebook and exported HTML, and pytest passed one temporary test.
@@ -100,4 +102,4 @@ Step 8 is **PASS** per the supplied independent review. All 47 tests passed loca
 
 Step 9 is **PASS** per the independent review recorded in the Step 10A checkpoint. The [README](README.md) documents the Phase 1 build, setup, running the app and notebook, testing, scope and attribution. The [Phase 2 handover](docs/TECHNICAL_DECISIONS.md#phase-2-handover-for-sukhchain) specifies the existing input and dataset contracts, the proposed engine contract and the integrated checks.
 
-Step 10A publication is underway. The pre-publication run passed all 47 tests with zero failures, skips or warnings. Independent review of the GitHub pull request, merge authorization, confirmation of collaborator access and actual handover to Sukhchain remain pending. The 31 remaining acceptance cases require their planned checks, including generation-boundary validation, post-generation Clear and the complete keyboard flow. AT-01 and AT-02 need regression on the final integrated build. See the [handover log](docs/HANDOVER_LOG.md) for evidence and open items.
+Phase 1 is now on `main`. The [acceptance matrix](docs/ACCEPTANCE_TESTS.md) tracks current evidence and remaining checks. Arya still needs to verify official Jira records and document the Sprint Review. Ved’s human assessment and Koushik’s product decision remain pending.

@@ -1,112 +1,112 @@
-"""Integration tests for the temporary fragment-input workflow."""
+"""Guest input validation and committed widget state at the generation boundary."""
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src.input_processing import InputValidationResult
+from src import input_processing, suggestion_engine
 
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
 
 @pytest.fixture
-def app():
-    return AppTest.from_file(str(APP)).run()
+def engine(monkeypatch):
+    spy = Mock(wraps=suggestion_engine.generate_suggestions)
+    monkeypatch.setattr(suggestion_engine, "generate_suggestions", spy)
+    return spy
 
 
-def check_message(app, raw):
+@pytest.fixture
+def app(engine):
+    screen = AppTest.from_file(str(APP)).run()
+    engine.assert_not_called()
+    return screen
+
+
+def generate(app, raw):
     app.text_area(key="message_fragments").set_value(raw)
-    return app.button(key="check_message").click().run()
+    return app.button(key="generate_suggestions").click().run()
 
 
-def test_check_message_preserves_raw_input_and_validates_current_text(app):
+def test_generate_preserves_raw_input_and_validates_current_text(app, engine, monkeypatch):
+    validator = Mock(wraps=input_processing.validate_fragments)
+    monkeypatch.setattr(input_processing, "validate_fragments", validator)
     raw = "  Don’t bring 2 cups — wait until 7:30.  "
-    app = check_message(app, raw)
-
-    assert not app.exception
-    assert app.text_area(key="message_fragments").value == raw
-    assert app.session_state["fragment_validation"] == (
-        raw, InputValidationResult(True, "Don’t bring 2 cups — wait until 7:30.", None)
-    )
-    assert [item.value for item in app.success] == ["Message is ready for future sentence suggestions."]
-    assert not app.error
-    assert app.button(key="generate_suggestions").disabled
-    assert any(
-        item.value == "Sentence options will appear here when generation is available."
-        for item in app.markdown
-    )
-    assert not app.get("audio")
+    generate(app, raw)
+    validator.assert_called_once_with(raw)
+    assert not app.exception and app.warning and not app.text and not app.error
+    assert app.text_area[0].value == raw
+    assert engine.call_args.args[0] == "Don’t bring 2 cups — wait until 7:30."
+    generate(app, " water  hot\n cup ")
+    assert validator.call_count == engine.call_count == 2
+    assert engine.call_args.args[0] == "water hot cup"
+    assert len(engine.call_args.args[1]) == 106
+    assert len(app.text) == 2 and not app.warning and not app.get("audio")
 
 
 @pytest.mark.parametrize("raw", ["", " \t\r\n "])
-def test_check_message_rejects_blank_input(app, raw):
-    app = check_message(app, raw)
-
-    assert not app.exception
+def test_generate_rejects_blank_input(app, engine, raw):
+    assert not app.button(key="generate_suggestions").disabled
+    generate(app, raw)
+    assert not app.exception and not app.text and not app.warning
     assert [item.value for item in app.error] == ["Please type a few words about what you want to say."]
-    assert not app.success
-    _, result = app.session_state["fragment_validation"]
-    assert not result.is_valid
-    assert result.normalized_text == ""
-    assert app.button(key="generate_suggestions").disabled
+    assert app.text_area[0].value == raw
+    engine.assert_not_called()
+    generate(app, "need help")
+    engine.assert_called_once()
+    assert not app.error and len(app.text) == 2
 
 
-@pytest.mark.parametrize("raw", ["need help", "   "])
-def test_clear_resets_input_and_validation_and_allows_fresh_input(app, raw):
-    app = check_message(app, raw)
-    assert app.success or app.error
-    assert "fragment_validation" in app.session_state
-
-    app = app.button(key="clear_fragments").click().run()
-
-    assert not app.exception
-    assert app.text_area(key="message_fragments").value == ""
-    assert "fragment_validation" not in app.session_state
-    assert not app.success and not app.error
-    assert not app.get("audio")
-
-    app = check_message(app, "open the door")
-    assert not app.exception
-    assert app.success
-    _, result = app.session_state["fragment_validation"]
-    assert result.normalized_text == "open the door"
+@pytest.mark.parametrize("raw", ["need help", "   ", "window", "polish telescope"])
+def test_clear_resets_input_and_feedback_and_allows_fresh_input(app, engine, raw):
+    generate(app, raw)
+    assert app.text or app.error or app.warning
+    calls = engine.call_count
+    app.button(key="clear_fragments").click().run()
+    assert not app.exception and app.text_area[0].value == ""
+    assert "generation" not in app.session_state
+    assert not app.text and not app.error and not app.warning and not app.get("audio")
+    assert engine.call_count == calls
+    generate(app, "close window please")
+    assert engine.call_args.args[0] == "close window please"
+    assert len(app.text) == 2
 
 
-@pytest.mark.parametrize("raw", ["need help", "   "])
-def test_editing_input_removes_previous_validation_feedback(app, raw):
-    app = check_message(app, raw)
-    assert app.success or app.error
-
-    app = app.text_area(key="message_fragments").set_value("please wait").run()
-
-    assert not app.exception
-    assert app.text_area(key="message_fragments").value == "please wait"
-    assert "fragment_validation" not in app.session_state
-    assert not app.success and not app.error
-
-
-def test_clear_discards_feedback_when_check_and_clear_share_a_rerun(app):
-    app = check_message(app, "   ")
-    assert app.error
-
-    app.button(key="check_message").click()
-    app = app.button(key="clear_fragments").click().run()
-
-    assert not app.exception
-    assert app.text_area(key="message_fragments").value == ""
-    assert "fragment_validation" not in app.session_state
-    assert not app.success and not app.error
+@pytest.mark.parametrize("raw", ["need help", "   ", "window", "polish telescope"])
+def test_editing_input_removes_previous_feedback(app, engine, raw):
+    generate(app, raw)
+    assert app.text or app.error or app.warning
+    calls = engine.call_count
+    app.text_area[0].set_value("please wait").run()
+    assert not app.exception and app.text_area[0].value == "please wait"
+    assert "generation" not in app.session_state
+    assert not app.text and not app.error and not app.warning
+    assert engine.call_count == calls
 
 
-def test_validation_state_is_isolated_per_guest(app):
-    app = check_message(app, "need help")
-    other_guest = AppTest.from_file(str(APP)).run()
+@pytest.mark.parametrize("raw", ["   ", "need help"])
+def test_clear_wins_when_generate_and_clear_share_a_rerun(app, engine, raw):
+    generate(app, raw)
+    calls = engine.call_count
+    app.button(key="generate_suggestions").click()
+    app.button(key="clear_fragments").click().run()
+    assert not app.exception and app.text_area[0].value == ""
+    assert "generation" not in app.session_state
+    assert not app.text and not app.error and not app.warning
+    assert engine.call_count == calls
 
-    assert not app.exception and not other_guest.exception
-    _, result = app.session_state["fragment_validation"]
-    assert result.is_valid
-    assert other_guest.text_area(key="message_fragments").value == ""
-    assert "fragment_validation" not in other_guest.session_state
-    assert not other_guest.success and not other_guest.error
+
+def test_generation_state_is_isolated_per_guest(app):
+    generate(app, "need help")
+    other = AppTest.from_file(str(APP)).run()
+    assert not app.exception and not other.exception
+    assert app.session_state["generation"][0] == "need help"
+    assert other.text_area[0].value == "" and "generation" not in other.session_state
+    assert not other.text and not other.error and not other.warning
+    generate(other, "water hot cup")
+    app.run()
+    assert app.text[0].value == "I need help."
+    assert "hot water" in other.text[0].value
