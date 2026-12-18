@@ -19,6 +19,7 @@ NOT_SENT = "Your message couldn't be sent to the speaker. Press Speak again."
 UNAVAILABLE = ("Speech isn't available in this browser. Show your screen to the listener, "
                "or open NeuroVocal in Chrome or Safari.")
 FAILED = "Your device couldn't play the message. Check the volume, then press Speak again."
+NO_LOCAL = "No local English voice is available. Install an English voice on your device and try again."
 BLOCKED = "The browser blocked speech. Press Speak again."
 
 
@@ -57,7 +58,7 @@ function pickVoice(voices, userLang, allowNetwork) {
     const name = String(candidate.name || "");
     const lang = String(candidate.lang || "").replace("_", "-").toLowerCase();
     if (!lang.startsWith("en") || novelty.test(name)) continue;
-    if (candidate.localService === false && !allowNetwork) continue;
+    if (candidate.localService !== true && !allowNetwork) continue;
     let score = 1;
     if (/natural|neural/i.test(name)) score += 40;
     else if (/premium/i.test(name)) score += 30;
@@ -89,104 +90,174 @@ _STYLE = """
 """
 
 
-def client_speech_html(text: str, nonce: int, allow_network_voices: bool = False) -> str:
-    """Markup that speaks `text` once in the best local voice and reports what happened."""
-    return _STYLE + f"""
-<div id="nv-speech" role="status" aria-live="polite" data-request="{int(nonce)}">Starting speech…</div>
+def speech_unlock_html(button_key: str, approval_id: str | None = None) -> str:
+    """Install one capture listener per page. A revoked approval stays revoked across reruns."""
+    selector = _js(f".st-key-{button_key} button")
+    return f"""
+<div id="nv-guard" role="status" aria-live="polite"></div>
 <script>
-{VOICE_PICKER_JS}
 (() => {{
-  const text = {_js(text)};
-  const messages = {{
-    unavailable: {_js(UNAVAILABLE)}, failed: {_js(FAILED)}, blocked: {_js(BLOCKED)}
+  const host = window;
+  const id = {_js(approval_id)};
+  const guard = host.__nvGuard ??= {{ id: null, dirty: true }};
+  if (guard.id !== id) {{
+    guard.stop?.();
+    guard.id = id;
+    // A late confirmation response cannot erase an edit made after the tap.
+    guard.dirty = !id || guard.changedDuringConfirm === true;
+    if (id) guard.confirming = false;
+    guard.tap = null;
+  }}
+  if (guard.installed) return;
+  guard.installed = true;
+  const invalidate = () => {{
+    if (guard.confirming) guard.changedDuringConfirm = true;
+    guard.dirty = true;
+    guard.tap = null;
+    guard.stop?.("Message changed. Approve it again before speaking.");
+    const status = document.getElementById("nv-guard");
+    if (status && guard.id) status.textContent = "Message changed. Approve it again before speaking.";
   }};
-  const box = document.getElementById("nv-speech");
-  const show = (message, kind) => {{ box.textContent = message; box.dataset.kind = kind; }};
-  let host = window;
-  try {{ if (window.parent.speechSynthesis) host = window.parent; }} catch (error) {{}}
-  const synth = host.speechSynthesis;
-  const Utterance = host.SpeechSynthesisUtterance;
-  if (!synth || !Utterance) {{ show(messages.unavailable, "error"); return; }}
-  const allowNetwork = {_js(bool(allow_network_voices))};
-  // The newest Speak request wins. An older request that is still loading
-  // voices, or whose status box a rerun removed, must never speak.
-  const request = {int(nonce)};
-  host.__nvLatest = request;
-  const current = () => host.__nvLatest === request && box.isConnected !== false;
-  const loadVoices = () => new Promise((resolve) => {{
-    const ready = synth.getVoices();
-    if (ready.length) {{ resolve(ready); return; }}
-    let done = false;
-    const finish = () => {{ if (!done) {{ done = true; resolve(synth.getVoices()); }} }};
-    if (synth.addEventListener) synth.addEventListener("voiceschanged", finish, {{ once: true }});
-    setTimeout(finish, 1000);
-  }});
-  loadVoices().then((voices) => {{
-    if (!current()) return;
-    const chosen = pickVoice(voices, navigator.language, allowNetwork);
-    let started = false;
-    let settle;
-    const finished = new Promise((resolve) => {{ settle = resolve; }});
-    const utterance = new Utterance(text);
-    if (chosen) {{ utterance.voice = chosen; utterance.lang = chosen.lang; }} else {{ utterance.lang = "en"; }}
-    utterance.rate = 0.95;
-    utterance.onstart = () => {{ started = true; show("Speaking your message…", "busy"); }};
-    utterance.onend = () => {{
-      settle();
-      show(chosen ? "Spoken aloud. Voice: " + chosen.name + "." : "Spoken aloud.", "done");
-    }};
-    utterance.onerror = (event) => {{
-      settle();
-      if (event.error === "interrupted" || event.error === "canceled") return;
-      show(event.error === "not-allowed" ? messages.blocked : messages.failed, "error");
-    }};
-    const begin = () => {{
-      if (!current()) return;
-      host.__nvActive = finished;
-      finished.then(() => {{ if (host.__nvActive === finished) host.__nvActive = null; }});
-      synth.speak(utterance);
-      // Chrome can accept an utterance and never start it. Report that
-      // instead of leaving "Starting speech…" on screen.
-      setTimeout(() => {{
-        if (!started && current()) {{ synth.cancel(); show(messages.failed, "error"); }}
-      }}, 4000);
-    }};
-    // Cancel only an earlier NeuroVocal message, never the silent primer.
-    // Chrome drops a speak() that immediately follows cancel(), so wait until
-    // the cancelled message reports its end before speaking.
-    const previous = host.__nvActive;
-    if (previous) {{
-      synth.cancel();
-      Promise.race([previous, new Promise((resolve) => setTimeout(resolve, 600))]).then(begin);
-    }} else {{
-      begin();
+  document.addEventListener("input", (event) => {{
+    if (event.target.closest?.(".st-key-final_message, .st-key-message_fragments")) invalidate();
+  }}, true);
+  document.addEventListener("click", (event) => {{
+    const target = event.target;
+    if (target.closest?.(".st-key-confirm_message")) {{
+      invalidate();
+      guard.confirming = true;
+      guard.changedDuringConfirm = false;
+      return;
     }}
-  }});
+    if (target.closest?.(".st-key-clear_fragments, .st-key-generate_suggestions, [class*='st-key-option_']")) {{
+      invalidate();
+      return;
+    }}
+    if (!target.closest?.({selector})) return;
+    if (guard.dirty || !guard.id) {{
+      invalidate();
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }}
+    guard.tap = guard.id;
+    if (!host.speechSynthesis || !host.SpeechSynthesisUtterance || guard.primed) return;
+    // Never queue message text behind the silent iOS gesture primer.
+    guard.primed = true;
+    guard.primer = new Promise((resolve) => {{
+      const primer = new host.SpeechSynthesisUtterance(" ");
+      primer.volume = 0;
+      primer.onend = primer.onerror = () => resolve(true);
+      try {{ host.speechSynthesis.speak(primer); }} catch {{ resolve(false); }}
+      setTimeout(() => resolve(false), 1500);
+    }}).then(ok => {{ guard.primer = null; return ok; }});
+  }}, true);
 }})();
 </script>
 """
 
 
-def speech_unlock_html(button_key: str) -> str:
-    """Silently prime speech inside the first Speak tap, as iOS Safari requires a gesture."""
-    selector = _js(f".st-key-{button_key} button")
-    return f"""
+def client_speech_html(text: str, nonce: int, allow_network_voices: bool = False, *,
+                       approval_id: str | None = None, fragments: str = "") -> str:
+    """Require a live approval, matching inputs and a fresh Speak tap before dispatch."""
+    return _STYLE + f"""
+<div id="nv-speech" role="status" aria-live="polite" data-request="{int(nonce)}">Starting speech…</div>
 <script>
-(() => {{
-  let host;
-  try {{ host = window.parent; host.document; }} catch (error) {{ return; }}
-  if (!host.speechSynthesis || host.__neurovocalUnlock) return;
-  host.__neurovocalUnlock = true;
-  host.document.addEventListener("click", (event) => {{
-    if (!event.target.closest || !event.target.closest({selector})) return;
-    // One gesture-started utterance unlocks speech for the page. Priming on
-    // every tap would delay each message and collide with playback.
-    if (host.__neurovocalPrimed) return;
-    host.__neurovocalPrimed = true;
-    const primer = new host.SpeechSynthesisUtterance(" ");
-    primer.volume = 0;
-    host.speechSynthesis.speak(primer);
-  }}, true);
+(async () => {{
+  {VOICE_PICKER_JS}
+  const text = {_js(text)};
+  const id = {_js(approval_id)};
+  const fragments = {_js(fragments)};
+  const allowNetwork = {_js(bool(allow_network_voices))};
+  const guard = window.__nvGuard;
+  const synth = window.speechSynthesis;
+  const box = document.getElementById("nv-speech");
+  const show = (message, kind = "error") => {{
+    box.textContent = message;
+    box.dataset.kind = kind;
+  }};
+  const valid = () => id && guard?.id === id && !guard.dirty && box.isConnected &&
+    document.querySelector(".st-key-final_message textarea")?.value === text &&
+    document.querySelector(".st-key-message_fragments textarea")?.value === fragments;
+  if (!valid() || guard.tap !== id) return show({_js(NOT_CONFIRMED)});
+  guard.tap = null;
+  if (!synth || !window.SpeechSynthesisUtterance) return show({_js(UNAVAILABLE)});
+  guard.stop?.();
+  let sent = false, started = false, done = false;
+  let settle;
+  const finished = new Promise(resolve => {{ settle = resolve; }});
+  const current = () => !done && guard.stop === stop && valid();
+  let chosen;
+  function checkVoice() {{
+    if (!sent || started || done) return;
+    const available = synth.getVoices().some(v =>
+      v.name === chosen.name && v.lang === chosen.lang && v.voiceURI === chosen.voiceURI &&
+      (allowNetwork || v.localService === true));
+    if (!available) stop({_js(NO_LOCAL)});
+  }}
+  function stop(message) {{
+    if (done) return;
+    done = true;
+    observer.disconnect();
+    synth.removeEventListener?.("voiceschanged", checkVoice);
+    if (guard.stop === stop) guard.stop = null;
+    if (message && box.isConnected) show(message);
+    if (sent) {{
+      guard.draining = Promise.race([finished, new Promise(resolve => setTimeout(resolve, 600))]);
+      synth.cancel();
+    }}
+  }}
+  const observer = new MutationObserver(() => {{
+    if (!current()) stop({_js(NOT_CONFIRMED)});
+  }});
+  observer.observe(document.body, {{childList: true, subtree: true}});
+  guard.stop = stop;
+  try {{
+    if (guard.primer && !(await guard.primer)) return stop({_js(FAILED)});
+    if (guard.draining) await guard.draining;
+    if (!current()) return stop({_js(NOT_CONFIRMED)});
+    if (!synth.getVoices().length) await new Promise(resolve => {{
+      const finish = () => {{
+        synth.removeEventListener?.("voiceschanged", finish);
+        resolve();
+      }};
+      synth.addEventListener?.("voiceschanged", finish, {{once: true}});
+      setTimeout(finish, 1000);
+    }});
+    if (!current()) return stop({_js(NOT_CONFIRMED)});
+    chosen = pickVoice(synth.getVoices(), navigator.language, allowNetwork);
+    if (!chosen) return stop({_js(NO_LOCAL)});
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.voice = chosen;
+    utterance.lang = chosen.lang;
+    utterance.rate = 0.95;
+    if (!utterance.voice || (!allowNetwork && utterance.voice.localService !== true))
+      return stop({_js(NO_LOCAL)});
+    utterance.onstart = () => {{
+      if (!current()) return stop({_js(NOT_CONFIRMED)});
+      started = true;
+      show("Speaking your message…", "busy");
+    }};
+    const finish = (error) => {{
+      settle();
+      if (done) return;
+      sent = false;
+      if (current()) {{
+        if (error) show(error === "not-allowed" ? {_js(BLOCKED)} : {_js(FAILED)});
+        else show("Spoken aloud. Voice: " + chosen.name + ".", "done");
+      }}
+      stop();
+    }};
+    utterance.onend = () => finish();
+    utterance.onerror = event => finish(event.error || "failed");
+    if (!current()) return stop({_js(NOT_CONFIRMED)});
+    synth.addEventListener?.("voiceschanged", checkVoice);
+    sent = true;
+    synth.speak(utterance);
+    setTimeout(() => {{ if (!started && !done) stop({_js(FAILED)}); }}, 4000);
+  }} catch {{
+    stop({_js(FAILED)});
+  }}
 }})();
 </script>
 """

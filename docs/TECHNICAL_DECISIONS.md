@@ -210,3 +210,9 @@ The planned stack is Next.js, Django, Redis and PostgreSQL. This design maps ont
 | Interface and speech playback | Streamlit with Web Speech API | Next.js client components using the same Web Speech API and design tokens |
 
 **Voice choice.** `pickVoice` in [text_to_speech.py](../src/text_to_speech.py) runs in the browser. It ranks English voices by natural or neural, then premium, then enhanced, then the user's English region, and excludes novelty voices. Cloud voices (`localService` false) send message text to Google or Microsoft and are excluded unless `allow_network_voices=True`. For more realistic voices in the planned stack, self-hosted Kokoro-82M (Apache-2.0 weights) keeps text on the team's server. Cloud free tiers such as Azure AI Speech F0 would need team approval for sending users' messages to a third party.
+
+### Browser approval and voice selection · December 16
+
+A successful confirmation creates a unique ID tied to the message revision. Both the queued server response and the browser tap must match it. Capture listeners revoke pending speech on edits, Clear, generation, selection and reconfirmation. Editing and restoring identical wording cannot reset that revocation. The script waits for the gesture primer and checks the live fields again before dispatch. A detached playback element cancels pending work.
+
+Only an explicit local English voice is eligible under the app's default policy. A missing or unknown locality flag is insufficient. The script checks for changes to the voice list while queued and cancels if the selected local voice disappears. These checks rely on the browser's voice metadata and cancellation API. They cannot retract audio already played.

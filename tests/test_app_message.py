@@ -220,3 +220,15 @@ def test_selection_is_announced_to_screen_readers(app):  # AT-09 accessibility
 def test_screen_reader_text_is_visually_hidden_not_removed(app):
     styles = " ".join(h.proto.body for h in app.get("html"))
     assert ".nv-sr-only" in styles and "clip-path: inset(50%)" in styles
+
+
+def test_reconfirmation_renews_id_even_when_wording_is_identical(app):
+    confirmed(app)
+    first = app.session_state["approval_id"]
+    assert first.startswith(str(app.session_state["message"].revision) + "-")
+    confirm(app)
+    second = app.session_state["approval_id"]
+    assert first != second
+    [markup] = playbacks(speak(app))
+    assert second in markup and first not in markup
+    assert 'const fragments = "water hot cup"' in markup

@@ -4,6 +4,7 @@ from html import escape
 from math import isfinite
 from pathlib import Path
 import re
+from uuid import uuid4
 
 import streamlit as st
 
@@ -69,6 +70,9 @@ def on_confirm() -> None:
     sync_pending_edits()
     state, error = ms.confirm(message())  # Silent: never plays audio.
     set_message(state)
+    if not error:
+        # Reconfirming restored text must mint a fresh browser approval.
+        st.session_state["approval_id"] = f"{state.revision}-{uuid4().hex}"
     if error:
         st.session_state["notice"] = ("warning", error)
 
@@ -76,7 +80,7 @@ def on_confirm() -> None:
 def queue_playback(text: str) -> None:
     nonce = st.session_state.get("speech_nonce", 0) + 1
     st.session_state["speech_nonce"] = nonce
-    st.session_state["playback"] = (nonce, text)
+    st.session_state["playback"] = (nonce, text, st.session_state.get("approval_id"))
 
 
 def on_speak() -> None:
@@ -494,13 +498,15 @@ if state.selected is not None:
         else:
             with st.container(key="pending_bubble"):
                 st.markdown("Confirm your message to turn on Speak.")
-        st.html(speech_unlock_html(SPEAK), unsafe_allow_javascript=True)
+        approval_id = st.session_state.get("approval_id") if approved else None
+        st.html(speech_unlock_html(SPEAK, approval_id), unsafe_allow_javascript=True)
         st.button("Speak", key=SPEAK, on_click=on_speak, disabled=not approved, type="primary",
                   icon=":material/volume_up:", width="stretch")
         show_notice()
         playback = st.session_state.pop("playback", None)
-        if playback is not None:
-            st.html(client_speech_html(playback[1], playback[0]), unsafe_allow_javascript=True)
+        if playback and approval_id and playback[2] == approval_id and playback[1] == state.text:
+            st.html(client_speech_html(state.text, playback[0], approval_id=approval_id,
+                                       fragments=raw_text), unsafe_allow_javascript=True)
 else:
     st.session_state.pop("notice", None)
     st.session_state.pop("playback", None)

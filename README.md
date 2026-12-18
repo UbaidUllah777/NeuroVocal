@@ -120,7 +120,7 @@ NeuroVocal speaks with the most natural English voice on the device, preferring 
 - **Mac:** System Settings → Accessibility → Spoken Content → System voice → Manage Voices, then download a Premium voice.
 - **Android:** install or update Speech Services by Google and download a high-quality English voice.
 
-Cloud voices, such as Chrome's Google voices and Edge's Online (Natural) voices, send the message text to Google or Microsoft. They are off by default. `client_speech_html(..., allow_network_voices=True)` enables them only after team approval.
+Cloud voices, such as Chrome's Google voices and Edge's Online (Natural) voices, send the message text to Google or Microsoft. The app requires an explicitly local English voice. If none is available, it asks you to install one and stops before dispatch. Changes to the editor, input, selection or generation invalidate pending speech, even when you restore the original wording. Confirm again and press Speak. `client_speech_html(..., allow_network_voices=True)` enables them only after team approval.
 
 ### Mobile testing
 
@@ -163,6 +163,6 @@ Humans wrote the original communications for hypothetical AAC scenarios. The sou
 .\.venv\Scripts\python.exe -B -m pytest -ra -p no:cacheprovider
 ```
 
-The 592 regression tests check implemented behavior, including 83 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate, voice choice and browser playback reliability. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
+The 621 regression tests check implemented behavior, including 112 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate, voice choice and browser playback reliability. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
 
 See the [acceptance matrix](docs/ACCEPTANCE_TESTS.md) and [Phase 3 handover](docs/HANDOVER_LOG.md#phase-2-handover-to-nami). Physical-device regression, integrated speech, accessibility review and Product Owner acceptance remain open.

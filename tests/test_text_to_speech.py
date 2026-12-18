@@ -83,7 +83,7 @@ def test_unlock_primes_speech_silently_only_from_the_speak_tap():
     """iOS Safari needs speech started inside a user gesture; prime it with silence."""
     html = tts.speech_unlock_html("speak_message")
     assert ".st-key-speak_message" in html and "volume = 0" in html
-    assert "confirm" not in html.lower()
+    assert html.index("if (!target.closest?.(") < html.index("speak(primer)")
 
 
 # Voice choice: prefer the most natural English voice the device offers.
@@ -150,7 +150,7 @@ def test_cloud_voices_are_excluded_unless_allowed():
 
 
 @needs_node
-def test_no_voices_means_browser_default():
+def test_no_voices_returns_no_candidate():
     assert pick([]) is None
 
 

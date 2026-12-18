@@ -202,3 +202,18 @@ Nami implemented NVFINAL-4 / NV-03, NVFINAL-5 / NV-06, NVFINAL-6 / NV-05 and NVF
 ### Still open
 
 Audible playback on a physical phone (AT-13, including iOS Safari), simulated speech failure on a device (AT-18), physical touch targets (AT-28), Ved's manual keyboard-only run (AT-29), a Windows Run All of the notebook (AT-20), Ubaid's independent review and the merge.
+
+### PR 3 follow-up · December 16, 2026
+
+Reviewed against 66602f4 on macOS with Python 3.14.10. The updated suite passed 621 tests, including 29 additional cases. Notebook validation passed and all 23 code cells executed sequentially in IPython. The generation engine and approved dataset are unchanged. Prior headless Chrome measurements predate this update.
+
+The Node harness runs the generated JavaScript with a simulated document, virtual clock and speech engine. It distinguishes dispatch from audible-start events. Previously, removing a request during the silent primer could leave message text queued. This version waits for the primer and cancels invalidated requests even after dispatch. Tests cover delayed confirmation, edit and restore, selection, Clear, regeneration, stale responses, voice loss and failure guidance.
+
+**Outstanding checks with Ved**
+
+1. AT-13. Record phone model, OS and browser version. Use fictional input “water hot cup”, edit hot to warm and confirm. Verify silence until Speak. Listen for exactly one reading of the approved sentence. Repeat after editing and restoring the original text, with fresh confirmation.
+2. AT-18. Test a device with no available local English voice and a blocked or failed playback. Check for silence, a useful explanation and successful retry after recovery.
+3. AT-28. Measure option targets at the target viewport. Verify each is at least 48 × 48 CSS pixels and can be tapped accurately with the keyboard open.
+4. AT-29. Complete the keyboard-only journey and record tab order, focus visibility, Enter and Space behavior. Check that changing the message prevents stale speech.
+
+Record observed results and tester names before marking any of these checks complete. Independent Windows reproduction and email visibility consent remain open.

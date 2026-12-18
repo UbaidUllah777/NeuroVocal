@@ -38,6 +38,7 @@ async function advance(ms) {
 
 const spoken = [];
 let primers = 0;
+const dispatched = [];
 
 function fire(utterance, type, error) {
   const event = { type, error, utterance };
@@ -51,7 +52,7 @@ class FakeUtterance {
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
 }
 
-const VOICES = [{ name: "Samantha", lang: "en-US", localService: true, default: true }];
+let VOICES = input.voices ?? [{ name: "Samantha", lang: "en-US", localService: true, default: true }];
 
 class FakeSynth {
   constructor(engine, voicesDelay) {
@@ -70,9 +71,15 @@ class FakeSynth {
   get pending() { return this.queue.length > 0 || this.limbo.length > 0; }
   getVoices() { return this.voicesReady ? VOICES : []; }
   addEventListener(type, fn) { if (type === "voiceschanged") this.voiceListeners.push(fn); }
+  removeEventListener(type, fn) { this.voiceListeners = this.voiceListeners.filter(f => f !== fn); }
   speak(utterance) {
     if (!utterance.text.trim()) primers += 1;
-    if (this.engine === "dropAll" || this.windingDown) { this.limbo.push(utterance); return; }
+    else {
+      dispatched.push(utterance.voice?.name ?? null);
+      if (this.engine === "blocked") return fire(utterance, "error", "not-allowed");
+      if (this.engine === "throw") throw Error("device failed");
+    }
+    if ((this.engine === "dropAll" && utterance.text.trim()) || this.windingDown) { this.limbo.push(utterance); return; }
     this.queue.push(utterance);
     this.pump();
   }
@@ -91,7 +98,7 @@ class FakeSynth {
         fire(utterance, "end");
         this.pump();
       }, utterance.text.trim() ? 2000 : 700);
-    });
+    }, this.engine === "slow" ? 250 : 0);
   }
   cancel() {
     const interrupted = this.current;
@@ -108,12 +115,24 @@ class FakeSynth {
   }
 }
 
-const clickListeners = [];
+const listeners = {click: [], input: []};
+const observers = new Set();
+globalThis.MutationObserver = class {
+  constructor(fn) { this.fn = fn; }
+  observe() { observers.add(this.fn); }
+  disconnect() { observers.delete(this.fn); }
+};
 const boxes = {};
 let currentBox = null;
+const editor = {value: input.texts[1]};
+const fragments = {value: "water"};
 const document = {
-  getElementById: (id) => (id === "nv-speech" ? currentBox : null),
-  addEventListener: (type, fn) => { if (type === "click") clickListeners.push(fn); },
+  getElementById: id => id === "nv-speech" ? currentBox : null,
+  addEventListener: (type, fn) => listeners[type].push(fn),
+  querySelector: selector => ({
+    ".st-key-final_message textarea": editor,
+    ".st-key-message_fragments textarea": fragments,
+  })[selector],
 };
 const window = {
   speechSynthesis: new FakeSynth(input.engine || "chrome", input.voicesDelay ?? null),
@@ -128,14 +147,27 @@ function runScript(html) {
   new Function("window", "document", "navigator", "setTimeout", code)(window, document, navigator, setTimer);
 }
 
-function disconnectBoxes() { Object.values(boxes).forEach((box) => { box.isConnected = false; }); }
+function notifyVoiceChange() { window.speechSynthesis.voiceListeners.forEach(fn => fn()); }
+function disconnectBoxes() {
+  Object.values(boxes).forEach(box => { box.isConnected = false; });
+  observers.forEach(fn => fn());
+}
+function emit(type, key) {
+  const target = {closest: selector => selector.includes("st-key-" + key) ? {} : null};
+  listeners[type].forEach(fn => fn({target, preventDefault() {}, stopImmediatePropagation() {}}));
+}
 
 for (const [step, arg] of input.steps) {
   if (step === "install_unlock") runScript(input.unlock);
-  else if (step === "tap") {
-    const target = { closest: (selector) => (selector.includes("st-key-speak_message") ? {} : null) };
-    clickListeners.forEach((fn) => fn({ target }));
-  } else if (step === "run") {
+  else if (step === "tap") emit("click", "speak_message");
+  else if (step === "click") emit("click", arg);
+  else if (step === "edit") { editor.value = arg; emit("input", "final_message"); }
+  else if (step === "fragments") { fragments.value = arg; emit("input", "message_fragments"); }
+  else if (step === "silent_edit") editor.value = arg;
+  else if (step === "voices") { VOICES = arg; notifyVoiceChange(); }
+  else if (step === "approve") { editor.value = input.texts[arg]; runScript(input.approvals[arg]); }
+  else if (step === "unavailable") window.speechSynthesis = null;
+  else if (step === "run") {
     disconnectBoxes();
     currentBox = boxes[arg] = { textContent: "Starting speech…", dataset: {}, isConnected: true };
     runScript(input.playbacks[arg]);
@@ -145,4 +177,4 @@ for (const [step, arg] of input.steps) {
 }
 
 const statuses = Object.fromEntries(Object.entries(boxes).map(([nonce, box]) => [nonce, box.textContent]));
-process.stdout.write(JSON.stringify({ spoken, primers, statuses }));
+process.stdout.write(JSON.stringify({ spoken, primers, statuses, dispatched }));
