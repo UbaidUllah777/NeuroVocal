@@ -21,6 +21,7 @@ UNAVAILABLE = ("Speech isn't available in this browser. Show your screen to the 
 FAILED = "Your device couldn't play the message. Check the volume, then press Speak again."
 NO_LOCAL = "No local English voice is available. Install an English voice on your device and try again."
 BLOCKED = "The browser blocked speech. Press Speak again."
+CHANGED = "Message changed. Confirm it again before speaking."
 
 
 @dataclass(frozen=True)
@@ -100,6 +101,17 @@ def speech_unlock_html(button_key: str, approval_id: str | None = None) -> str:
   const host = window;
   const id = {_js(approval_id)};
   const guard = host.__nvGuard ??= {{ id: null, dirty: true }};
+  // The server cannot see an edit that was typed and undone, so it still shows
+  // the message as confirmed. Mark it here so the page never offers a dead Speak.
+  const sync = () => {{
+    const stale = guard.dirty && Boolean(guard.id);
+    document.body.toggleAttribute("data-nv-stale", stale);
+    const button = document.querySelector({selector});
+    if (stale) button?.setAttribute("aria-disabled", "true");
+    else button?.removeAttribute("aria-disabled");
+    const status = document.getElementById("nv-guard");
+    if (status) status.textContent = stale ? {_js(CHANGED)} : "";
+  }};
   if (guard.id !== id) {{
     guard.stop?.();
     guard.id = id;
@@ -107,16 +119,19 @@ def speech_unlock_html(button_key: str, approval_id: str | None = None) -> str:
     guard.dirty = !id || guard.changedDuringConfirm === true;
     if (id) guard.confirming = false;
     guard.tap = null;
+    sync();
   }}
   if (guard.installed) return;
   guard.installed = true;
-  const invalidate = () => {{
-    if (guard.confirming) guard.changedDuringConfirm = true;
+  const revoke = (message) => {{
     guard.dirty = true;
     guard.tap = null;
-    guard.stop?.("Message changed. Approve it again before speaking.");
-    const status = document.getElementById("nv-guard");
-    if (status && guard.id) status.textContent = "Message changed. Approve it again before speaking.";
+    guard.stop?.(message);
+  }};
+  const invalidate = () => {{
+    if (guard.confirming) guard.changedDuringConfirm = true;
+    revoke({_js(CHANGED)});
+    sync();
   }};
   document.addEventListener("input", (event) => {{
     if (event.target.closest?.(".st-key-final_message, .st-key-message_fragments")) invalidate();
@@ -124,33 +139,35 @@ def speech_unlock_html(button_key: str, approval_id: str | None = None) -> str:
   document.addEventListener("click", (event) => {{
     const target = event.target;
     if (target.closest?.(".st-key-confirm_message")) {{
-      invalidate();
+      revoke();  // Hold speech until the new approval arrives. The words did not change.
       guard.confirming = true;
       guard.changedDuringConfirm = false;
       return;
     }}
-    if (target.closest?.(".st-key-clear_fragments, .st-key-generate_suggestions, [class*='st-key-option_']")) {{
-      invalidate();
+    const option = target.closest?.("[class*='st-key-option_']");
+    if (option || target.closest?.(".st-key-clear_fragments, .st-key-generate_suggestions")) {{
+      // Tapping the selected option again changes nothing, here or on the server.
+      if (!option?.querySelector('[data-testid="stBaseButton-primary"]')) invalidate();
       return;
     }}
     if (!target.closest?.({selector})) return;
     if (guard.dirty || !guard.id) {{
-      invalidate();
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
     }}
     guard.tap = guard.id;
     if (!host.speechSynthesis || !host.SpeechSynthesisUtterance || guard.primed) return;
-    // Never queue message text behind the silent iOS gesture primer.
+    // Give the silent iOS gesture primer time to finish, but never depend on it.
+    // A cold speech engine can take longer than this.
     guard.primed = true;
     guard.primer = new Promise((resolve) => {{
       const primer = new host.SpeechSynthesisUtterance(" ");
       primer.volume = 0;
-      primer.onend = primer.onerror = () => resolve(true);
-      try {{ host.speechSynthesis.speak(primer); }} catch {{ resolve(false); }}
-      setTimeout(() => resolve(false), 1500);
-    }}).then(ok => {{ guard.primer = null; return ok; }});
+      primer.onend = primer.onerror = resolve;
+      try {{ host.speechSynthesis.speak(primer); }} catch {{ resolve(); }}
+      setTimeout(resolve, 1500);
+    }}).then(() => {{ guard.primer = null; }});
   }}, true);
 }})();
 </script>
@@ -213,7 +230,9 @@ def client_speech_html(text: str, nonce: int, allow_network_voices: bool = False
   observer.observe(document.body, {{childList: true, subtree: true}});
   guard.stop = stop;
   try {{
-    if (guard.primer && !(await guard.primer)) return stop({_js(FAILED)});
+    // If the primer is late, the browser queues the message behind it. An edit
+    // still cancels the message, and the 4 s check below reports real failures.
+    if (guard.primer) await guard.primer;
     if (guard.draining) await guard.draining;
     if (!current()) return stop({_js(NOT_CONFIRMED)});
     if (!synth.getVoices().length) await new Promise(resolve => {{

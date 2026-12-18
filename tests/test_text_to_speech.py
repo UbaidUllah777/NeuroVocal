@@ -79,11 +79,10 @@ def test_each_request_renders_distinct_markup_so_repeat_speak_replays():
     assert tts.client_speech_html("Hi there.", 1) != tts.client_speech_html("Hi there.", 2)
 
 
-def test_unlock_primes_speech_silently_only_from_the_speak_tap():
+def test_unlock_primes_speech_silently():
     """iOS Safari needs speech started inside a user gesture; prime it with silence."""
     html = tts.speech_unlock_html("speak_message")
     assert ".st-key-speak_message" in html and "volume = 0" in html
-    assert html.index("if (!target.closest?.(") < html.index("speak(primer)")
 
 
 # Voice choice: prefer the most natural English voice the device offers.

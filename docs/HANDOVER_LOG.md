@@ -205,9 +205,18 @@ Audible playback on a physical phone (AT-13, including iOS Safari), simulated sp
 
 ### PR 3 follow-up · December 16, 2026
 
-Reviewed against 66602f4 on macOS with Python 3.14.10. The updated suite passed 621 tests, including 29 additional cases. Notebook validation passed and all 23 code cells executed sequentially in IPython. The generation engine and approved dataset are unchanged. Prior headless Chrome measurements predate this update.
+Reviewed against ee9adba (66602f4 before the commit author email was updated) on macOS with Python 3.14.10. The updated suite passed 635 tests, including 43 additional cases. Notebook validation passed and all 23 code cells executed sequentially in IPython. The generation engine and approved dataset are unchanged.
 
 The Node harness runs the generated JavaScript with a simulated document, virtual clock and speech engine. It distinguishes dispatch from audible-start events. Previously, removing a request during the silent primer could leave message text queued. This version waits for the primer and cancels invalidated requests even after dispatch. Tests cover delayed confirmation, edit and restore, selection, Clear, regeneration, stale responses, voice loss and failure guidance.
+
+A second pass on December 18 fixed four problems found while testing this update in real Chrome:
+
+- **First Speak could fail.** The script gave the silent primer 1.5 seconds and treated a late primer as a playback failure. A cold speech engine can take longer, so the first press failed and the second worked. The message now goes ahead and the browser queues it behind the primer. An edit still cancels it.
+- **Undone typo left a dead Speak button.** Typing a character and deleting it withdrew approval in the browser while the page still showed "Confirmed". The page now hides the approval, greys out Speak and asks for confirmation again.
+- **Tapping the selected option again** withdrew approval in the browser although the server kept it. Both now keep it (AT-15).
+- **Speak tapped before a repeat confirmation returned** spoiled the new approval. It is now ignored.
+
+Headless Chrome on macOS, December 18, at 390 px: first press on 10 of 10 fresh pages, 10 of 10 repeat presses and 8 of 8 presses during speech were reported as spoken. The first press also worked with the primer delayed by up to 2.5 seconds. Editing during or behind the primer meant the old message never started. Clear and choosing another option stopped speech in progress. The keyboard-only journey passed. This is what the browser reported, not a listening test.
 
 **Outstanding checks with Ved**
 
@@ -216,4 +225,4 @@ The Node harness runs the generated JavaScript with a simulated document, virtua
 3. AT-28. Measure option targets at the target viewport. Verify each is at least 48 × 48 CSS pixels and can be tapped accurately with the keyboard open.
 4. AT-29. Complete the keyboard-only journey and record tab order, focus visibility, Enter and Space behavior. Check that changing the message prevents stale speech.
 
-Record observed results and tester names before marking any of these checks complete. Independent Windows reproduction and email visibility consent remain open.
+Record observed results and tester names before marking any of these checks complete. Independent Windows reproduction remains open. Nami chose the author email shown on the PR commits.

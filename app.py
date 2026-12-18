@@ -370,10 +370,27 @@ st.html(
             border-color: var(--nv-spruce-deep);
         }
 
-        .st-key-speak_message button:disabled {
+        .st-key-speak_message button:disabled,
+        body[data-nv-stale] .st-key-speak_message button,
+        body[data-nv-stale] .st-key-speak_message button:hover {
             background: #e9efed;
             border-color: var(--nv-line);
             color: #5d716e;
+        }
+
+        /* The browser saw an edit the server has not: show the approval as withdrawn. */
+        body[data-nv-stale] .st-key-speak_message button { cursor: not-allowed; }
+
+        body[data-nv-stale] .st-key-status_confirmed,
+        body[data-nv-stale] .st-key-approved_bubble,
+        body[data-nv-stale] #nv-speech { display: none; }
+
+        #nv-guard:not(:empty) {
+            padding: 1.25rem 1.4rem;
+            border: 2px dashed var(--nv-line);
+            border-radius: 1.5rem 1.5rem 1.5rem 0.4rem;
+            color: var(--nv-ochre);
+            font-weight: 600;
         }
 
         button:focus-visible {

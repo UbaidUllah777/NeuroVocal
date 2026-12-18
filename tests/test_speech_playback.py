@@ -179,3 +179,64 @@ def test_reconfirm_after_dirty_edit_restores_speech():
     result = play([["install_unlock"], ["edit", TEXTS[2]], ["click", "confirm_message"],
                    ["approve", 2], *TAP, ["run", 2], ["advance", 6000]])
     assert result["spoken"] == [TEXTS[2]]
+
+
+@pytest.mark.parametrize("engine", ["coldPrimer", "brokenPrimer"])
+def test_first_tap_speaks_even_when_the_silent_primer_is_late_or_fails(engine):
+    """Reported: the first Speak fails and the second works. A cold speech engine takes over 1.5 s."""
+    result = play([["install_unlock"], *TAP, ["run", 1], ["advance", 10_000]], engine=engine)
+    assert result["spoken"] == ["First message."]
+    assert result["statuses"]["1"].startswith("Spoken aloud")
+
+
+def test_edit_while_queued_behind_a_late_primer_is_never_spoken():
+    result = play([["install_unlock"], *TAP, ["run", 1], ["advance", 1_700],
+                   ["edit", "Pending"], ["advance", 10_000]], engine="coldPrimer")
+    assert result["dispatched"] == ["Samantha"]
+    assert result["spoken"] == []
+
+
+@pytest.mark.parametrize("key", ["confirm_message", "clear_fragments", "generate_suggestions", "option_"])
+def test_only_the_speak_tap_touches_the_speech_engine(key):
+    result = play([["install_unlock"], ["click", key], ["advance", 5_000]])
+    assert result["primers"] == 0 and result["dispatched"] == []
+
+
+@pytest.mark.parametrize("edits", [
+    [["edit", "First message.x"], ["edit", TEXTS[1]]],
+    [["fragments", "waterx"], ["fragments", "water"]],
+])
+def test_undone_typo_shows_that_the_message_needs_confirming_again(edits):
+    """The server sees no change, so the browser must show that Speak is off."""
+    result = play([["install_unlock"], *edits])
+    assert result["stale"] and result["speakLooksDisabled"]
+    assert result["guard"] == tts.CHANGED
+    assert "Confirm" in tts.CHANGED
+
+
+def test_confirming_again_clears_the_changed_warning():
+    result = play([["install_unlock"], ["edit", TEXTS[2]], ["click", "confirm_message"], ["approve", 2]])
+    assert not result["stale"] and not result["speakLooksDisabled"]
+    assert result["guard"] == ""
+
+
+def test_edit_while_confirm_is_pending_keeps_the_warning():
+    result = play([["install_unlock"], ["click", "confirm_message"], ["edit", "change"], ["approve", 2]])
+    assert result["stale"] and result["guard"] == tts.CHANGED
+
+
+def test_reconfirming_unchanged_text_does_not_claim_it_changed():
+    result = play([["install_unlock"], ["click", "confirm_message"]])
+    assert not result["stale"] and result["guard"] == ""
+
+
+def test_speak_tapped_before_the_confirm_response_does_not_spoil_the_new_approval():
+    result = play([["install_unlock"], ["edit", TEXTS[2]], ["click", "confirm_message"], ["tap"],
+                   ["approve", 2], *TAP, ["run", 2], ["advance", 6_000]])
+    assert result["spoken"] == [TEXTS[2]]
+
+
+def test_tapping_the_selected_option_again_keeps_approval():  # AT-15: the server keeps it too
+    result = play([["install_unlock"], ["click_selected_option"], *TAP, ["run", 1], ["advance", 6_000]])
+    assert not result["stale"]
+    assert result["spoken"] == [TEXTS[1]]

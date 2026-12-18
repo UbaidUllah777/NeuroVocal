@@ -73,7 +73,10 @@ class FakeSynth {
   addEventListener(type, fn) { if (type === "voiceschanged") this.voiceListeners.push(fn); }
   removeEventListener(type, fn) { this.voiceListeners = this.voiceListeners.filter(f => f !== fn); }
   speak(utterance) {
-    if (!utterance.text.trim()) primers += 1;
+    if (!utterance.text.trim()) {
+      primers += 1;
+      if (this.engine === "brokenPrimer") throw Error("primer failed");
+    }
     else {
       dispatched.push(utterance.voice?.name ?? null);
       if (this.engine === "blocked") return fire(utterance, "error", "not-allowed");
@@ -97,7 +100,7 @@ class FakeSynth {
         this.current = null;
         fire(utterance, "end");
         this.pump();
-      }, utterance.text.trim() ? 2000 : 700);
+      }, utterance.text.trim() ? 2000 : this.engine === "coldPrimer" ? 2200 : 700);
     }, this.engine === "slow" ? 250 : 0);
   }
   cancel() {
@@ -126,12 +129,22 @@ const boxes = {};
 let currentBox = null;
 const editor = {value: input.texts[1]};
 const fragments = {value: "water"};
+const guardBox = {textContent: ""};
+const attributes = owner => ({
+  setAttribute: (name, value) => { owner[name] = value; },
+  removeAttribute: name => { delete owner[name]; },
+  toggleAttribute: (name, on) => { if (on) owner[name] = ""; else delete owner[name]; },
+});
+const bodyAttributes = {}, speakAttributes = {};
+const speakButton = attributes(speakAttributes);
 const document = {
-  getElementById: id => id === "nv-speech" ? currentBox : null,
+  body: attributes(bodyAttributes),
+  getElementById: id => ({"nv-speech": currentBox, "nv-guard": guardBox})[id] ?? null,
   addEventListener: (type, fn) => listeners[type].push(fn),
   querySelector: selector => ({
     ".st-key-final_message textarea": editor,
     ".st-key-message_fragments textarea": fragments,
+    ".st-key-speak_message button": speakButton,
   })[selector],
 };
 const window = {
@@ -152,8 +165,10 @@ function disconnectBoxes() {
   Object.values(boxes).forEach(box => { box.isConnected = false; });
   observers.forEach(fn => fn());
 }
-function emit(type, key) {
-  const target = {closest: selector => selector.includes("st-key-" + key) ? {} : null};
+function emit(type, key, selected = false) {
+  // The app draws the selected option as a primary button.
+  const container = {querySelector: selector => selected && selector.includes("primary") ? {} : null};
+  const target = {closest: selector => selector.includes("st-key-" + key) ? container : null};
   listeners[type].forEach(fn => fn({target, preventDefault() {}, stopImmediatePropagation() {}}));
 }
 
@@ -161,6 +176,7 @@ for (const [step, arg] of input.steps) {
   if (step === "install_unlock") runScript(input.unlock);
   else if (step === "tap") emit("click", "speak_message");
   else if (step === "click") emit("click", arg);
+  else if (step === "click_selected_option") emit("click", "option_", true);
   else if (step === "edit") { editor.value = arg; emit("input", "final_message"); }
   else if (step === "fragments") { fragments.value = arg; emit("input", "message_fragments"); }
   else if (step === "silent_edit") editor.value = arg;
@@ -177,4 +193,9 @@ for (const [step, arg] of input.steps) {
 }
 
 const statuses = Object.fromEntries(Object.entries(boxes).map(([nonce, box]) => [nonce, box.textContent]));
-process.stdout.write(JSON.stringify({ spoken, primers, statuses, dispatched }));
+process.stdout.write(JSON.stringify({
+  spoken, primers, statuses, dispatched,
+  guard: guardBox.textContent,
+  stale: "data-nv-stale" in bodyAttributes,
+  speakLooksDisabled: speakAttributes["aria-disabled"] === "true",
+}));
