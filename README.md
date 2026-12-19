@@ -14,19 +14,19 @@ Daniel Carter is a fictional 58-year-old former accountant with aphasia. He know
 
 ## Scope and implementation status
 
-**UC1 — Express a Message.** The planned flow is Open → Enter fragments → Generate → Select → Edit → Confirm → Speak.
+**UC1 — Express a Message.** The integrated flow is Open → Enter fragments → Generate → Select → Edit → Confirm → Speak.
 
 | Jira issue | Original ID | Functionality | Points | Owner | Implementation status |
 | --- | --- | --- | ---: | --- | --- |
 | NVFINAL-1 | NV-07 | Guest access | 3 | Ubaid | Implemented and phone-tested within Phase 1 |
 | NVFINAL-2 | NV-01 | Fragment input | 3 | Ubaid | Implemented and phone-tested within Phase 1. Blank input blocked before generation. |
 | NVFINAL-3 | NV-02 | Sentence generation | 8 | Sukhchain | Bounded generation implemented. Held-out quality failed. |
-| NVFINAL-4 | NV-03 | Sentence selection | 2 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
-| NVFINAL-5 | NV-06 | Sentence editing | 3 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
-| NVFINAL-6 | NV-05 | Explicit confirmation | 2 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
-| NVFINAL-7 | NV-04 | Approved speech | 3 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-4 | NV-03 | Sentence selection | 2 | Nnamdi | Merged into `main`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-5 | NV-06 | Sentence editing | 3 | Nnamdi | Merged into `main`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-6 | NV-05 | Explicit confirmation | 2 | Nnamdi | Merged into `main`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-7 | NV-04 | Approved speech | 3 | Nnamdi | Merged into `main`. Automated tests pass. Phone and audio checks with Ved pending. |
 
-Sprint 1 covers seven stories and 24 points. Formal completion remains unverified for all stories and points. The [project requirements](docs/PROJECT_REQUIREMENTS.md) cover the rubric, scope and original acceptance criteria.
+Jira recorded all seven Sprint 1 stories (24 points) as Done. The independent evaluation exposed a generation limitation, and the physical-device acceptance checks remain separate. The [project requirements](docs/PROJECT_REQUIREMENTS.md) cover the rubric, scope and original acceptance criteria.
 
 ## Team and responsibilities
 
@@ -34,12 +34,12 @@ Sprint 1 covers seven stories and 24 points. Formal completion remains unverifie
 | --- | --- |
 | Ubaid Ullah | Developer and technical lead |
 | Sukhchain Singh | Sentence suggestion engine developer |
-| Nami | Communication interaction and speech developer |
+| Nnamdi Ikengah | Communication interaction and speech developer |
 | Arya Patel | Scrum Master |
 | Koushik Balne | Product Owner |
 | Ved Vishal Patel | Product Owner support and QA coordinator |
 
-The roles describe planned responsibilities. The [team plan](TEAM_PLAN.md) records allocations and the [handover log](docs/HANDOVER_LOG.md) records verified implementation and review evidence.
+The [team plan](TEAM_PLAN.md) records allocations and the [handover log](docs/HANDOVER_LOG.md) records verified implementation and review evidence.
 
 ## Technology stack
 
@@ -54,12 +54,11 @@ Python 3.13.7, Streamlit, Jupyter Notebook with ipykernel and nbconvert, CSV, py
 
 ## Setup
 
-Use the published Phase 2 revision for this walkthrough. Until Ubaid merges Phase 2, the development branch contains the frozen engine and may predate the final notebook and documentation. After merge, use approved `main`.
+Clone the public repository and stay on `main`. The Streamlit app provides live audio. The notebook demonstrates the same workflow with simulated playback.
 
 ```bash
 git clone https://github.com/UbaidUllah777/NeuroVocal.git
 cd NeuroVocal
-git switch sukh_sentence_generation  # before the Phase 2 merge
 ```
 
 From that checkout, use **Python 3.13.7 on Windows**, the tested environment.
@@ -81,7 +80,7 @@ On Windows PowerShell, the activation command is:
 .\.venv\Scripts\Activate.ps1
 ```
 
-On macOS or Linux, the equivalent activation command is shown below. Those platforms and other Python versions remain unverified.
+On macOS or Linux, the equivalent activation command is shown below. The integrated suite also passed on Linux with Python 3.13.5.
 
 ```bash
 source .venv/bin/activate
@@ -96,19 +95,21 @@ python -m pip check
 
 The direct pins leave transitive versions open. Use a fresh environment to check a new installation.
 
-## Run the Phase 2 app
+## Run the integrated app
 
-From the repository root in PowerShell, run
+From the repository root with the virtual environment active, run
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1 --browser.gatherUsageStats=false
+python -m streamlit run app.py --server.address=127.0.0.1 --browser.gatherUsageStats=false
 ```
 
 Open `http://127.0.0.1:8501` without signing in. Use fictional examples.
 
 1. Enter `water hot cup` and press **Generate suggestions**. Expect two requests for a cup of hot water. Try `close window` or `lights not working`.
-2. Change the input and Tab out. The previous result clears. Generate with `window` for clarification or `bring two blankets` for rewording guidance.
-3. Press **Clear** to remove input and results. Generating with blank input shows validation feedback.
+2. Select **Could I have a cup of hot water, please?** Change **hot** to **warm** in the final message.
+3. Press **Confirm message**. The app stays silent. Verify the wording, then press **Speak** once. With a local English voice, listen for “Could I have a cup of warm water, please?”
+4. Edit the message. Confirm again before speaking, even if you undo the edit. **Clear** removes the draft and suggestions.
+5. Try a blank input for validation or `window` for a clarification prompt.
 
 Every valid explicit request loads `dataset.csv`. Reviewed row content enables grammatical patterns. The engine checks candidate sentences against the interpreted meaning and returns two or three alternatives when supported. Unfamiliar combinations often fail.
 
@@ -159,9 +160,13 @@ Humans wrote the original communications for hypothetical AAC scenarios. The sou
 
 ## Automated tests and acceptance
 
+Install Node.js for the JavaScript playback tests. Run `python -m pytest -ra` in the activated environment.
+
 ```powershell
 .\.venv\Scripts\python.exe -B -m pytest -ra -p no:cacheprovider
 ```
+
+The merged app at `5854cce` passed all 635 tests on Linux with Python 3.13.5. Chromium checks with simulated voices verified the edited message, local-only fallback, and cancellation after editing or clearing. These checks do not establish audible playback.
 
 The 635 regression tests check implemented behavior, including 126 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate, voice choice and browser playback reliability. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
 
