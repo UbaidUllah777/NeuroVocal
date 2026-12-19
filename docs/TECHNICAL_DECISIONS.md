@@ -194,3 +194,27 @@ These were design alternatives. Changes to negation, quantities or other intent 
 - Confirm the Streamlit substitution with the Product Owner/team and repeat the phone-browser checks on the final integrated build.
 - Koushik still needs to decide on the bounded beverage convention (interpreting fragments such as `water hot cup` as requests for the speaker) and separately on product acceptance.
 - Ved reviews meaning and recovery guidance. Ubaid reviews the Phase 2 PR before merge. Nami verifies client speech after integration. Record the final device and timing checks in the [acceptance matrix](ACCEPTANCE_TESTS.md).
+
+## Phase 3 design and future migration
+
+Message state and the speech gate are plain Python with no Streamlit imports. Streamlit only maps widget events to `src.message_state` transitions and renders the result. Speech runs in the guest's browser through the Web Speech API. The server never produces audio and never needs a speech dependency. iOS Safari only allows speech that starts inside a user gesture, so a silent primer runs on the Speak tap itself. Confirm never touches speech.
+
+The planned stack is Next.js, Django, Redis and PostgreSQL. This design maps onto it as follows:
+
+| Concern | Prototype | Planned stack |
+| --- | --- | --- |
+| Transitions and approval rules | `src/message_state.py` | Imported unchanged by Django services or views |
+| Speech gate | `request_speech` in `src/text_to_speech.py` | Django endpoint that returns the approved snapshot or a refusal |
+| Per-guest session state | `st.session_state` | Redis, keyed by guest session, with the revision as an optimistic-concurrency check |
+| Saved phrases and history (E7, future backlog) | Not stored | PostgreSQL |
+| Interface and speech playback | Streamlit with Web Speech API | Next.js client components using the same Web Speech API and design tokens |
+
+**Voice choice.** `pickVoice` in [text_to_speech.py](../src/text_to_speech.py) runs in the browser. It ranks English voices by natural or neural, then premium, then enhanced, then the user's English region, and excludes novelty voices. Cloud voices (`localService` false) send message text to Google or Microsoft and are excluded unless `allow_network_voices=True`. For more realistic voices in the planned stack, self-hosted Kokoro-82M (Apache-2.0 weights) keeps text on the team's server. Cloud free tiers such as Azure AI Speech F0 would need team approval for sending users' messages to a third party.
+
+### Browser approval and voice selection · December 16
+
+A successful confirmation creates a unique ID tied to the message revision. Both the queued server response and the browser tap must match it. Capture listeners revoke pending speech on edits, Clear, generation, selection and reconfirmation. Editing and restoring identical wording cannot reset that revocation. The script gives the gesture primer up to 1.5 seconds, then checks the live fields again and dispatches. A late primer delays the message but does not fail it. When the browser has withdrawn an approval that the server still holds, `data-nv-stale` on the page body hides the approval and greys out Speak. A detached playback element cancels pending work.
+
+Only an explicit local English voice is eligible under the app's default policy. A missing or unknown locality flag is insufficient. The script checks for changes to the voice list while queued and cancels if the selected local voice disappears. These checks rely on the browser's voice metadata and cancellation API. They cannot retract audio already played.
+
+Chrome for Android reports every system voice as local, because [Chromium's Android code](https://github.com/chromium/chromium/blob/main/content/browser/speech/tts_android.cc) never marks one as remote. The local-voice rule therefore does not block Android, but it also cannot detect an Android speech engine that uses the network. Check the phone's text-to-speech settings during AT-13.

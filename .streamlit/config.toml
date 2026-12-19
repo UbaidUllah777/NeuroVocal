@@ -1,0 +1,35 @@
+# NeuroVocal theme. Fonts are bundled in static/fonts (SIL OFL 1.1), so phones
+# never contact a third-party font service.
+
+[server]
+enableStaticServing = true
+
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F7FAF9"
+secondaryBackgroundColor = "#E3F1EE"
+textColor = "#12322F"
+borderColor = "#CFE0DC"
+baseRadius = "0.75rem"
+baseFontSize = 17
+font = "Atkinson Hyperlegible Next, system-ui, sans-serif"
+headingFont = "Atkinson Hyperlegible Next, system-ui, sans-serif"
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Next"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-400.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Next"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-600.woff2"
+weight = "600"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Next"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-700.woff2"
+weight = "700"
+style = "normal"

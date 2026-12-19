@@ -177,3 +177,52 @@ The corrected [notebook](../NeuroVocal.ipynb) ran 17 code cells without errors. 
 On Windows desktop Chrome over loopback with the app open after blank validation, Tab committed each edit and cleared stale results. Enter on Generate produced hot water, clarification, unsupported guidance and hot water again in 393, 354, 338 and 454 ms respectively. Wall-clock timing included key delivery and accessibility-tree polling to the expected result, excluding typing. Four samples gave median 373.5 ms, nearest-rank P95 and maximum 454 ms. Both sentences appeared separately. Keyboard Clear reset the field and result. Desktop zoom at 300% provided a narrow layout spot check. Phone testing remains open.
 
 Use these as known examples only. Independent V2 failed with 0/30 supported, 0/15 preservation generation, 0/6 ambiguity, provisional 5/5 unsupported and 4/4 invalid. All 56 nonblank messages returned unsupported. Zero sentences leave semantic correctness undefined. The preliminary policy subtotal is 9/60 (15%). Ubaid authorized integration while recommending no credit for the 15 preservation rejections pending Ved's review. See [technical decisions](TECHNICAL_DECISIONS.md#evaluation-and-disposition) for the historical comparison. Product acceptance, Streamlit and beverage approvals, official Jira and Sprint Review records, integrated notebook and physical speech checks remain open.
+
+## Phase 3 — selection, editing, confirmation and speech
+
+Nami implemented NVFINAL-4 / NV-03, NVFINAL-5 / NV-06, NVFINAL-6 / NV-05 and NVFINAL-7 / NV-04 on `nnamdi_text_to_speech`, starting from `main` at `a1b727cb9eb502644bb8aec1849ec813a87192f6`. The work was test-driven: each behavior had a failing test before its implementation.
+
+- [message_state.py](../src/message_state.py) holds the message state as immutable data with pure transitions: `select`, `edit`, `confirm`, `fragments_changed`, `generation_started`, `suggestions_ready`, `reset` and `is_approved`. It has no Streamlit imports.
+- [text_to_speech.py](../src/text_to_speech.py) provides `request_speech`, the only path to playback. It checks approval itself and hands only the approved snapshot to playback. The browser speaks it with the Web Speech API and reports unavailable, blocked or failed speech in plain language.
+- [app.py](../app.py) shows suggestions as large option buttons, an editor, Confirm and a separate Speak button. Select, Confirm and Speak apply any edit sent with the same action before acting, so a stale approval cannot be spoken.
+- When an option is selected, a visually hidden status line announces it to screen readers.
+- The browser picks the most natural local English voice (natural, premium or enhanced) and skips novelty voices. Cloud voices are off by default because they would send the message to Google or Microsoft.
+- [NeuroVocal.ipynb](../NeuroVocal.ipynb) Sections 14–16 demonstrate the state rules, the speech gate, the browser playback script and the end-to-end journey in the real app. Sections 17–18 now give current verification and conclusions. The generation limitations are unchanged. The only change to earlier sections is the last sentence of 13.12, which now points to the Phase 3 sections.
+- The interface uses a four-step layout and the bundled Atkinson Hyperlegible Next typeface ([OFL](../static/fonts/OFL.txt)), configured in [.streamlit/config.toml](../.streamlit/config.toml).
+
+### Evidence
+
+- macOS, Python 3.14.10 (3.13.7 was unavailable on this machine), pinned requirements, `pip check` clean. Full suite: **592 passed** (509 baseline plus 83 new). Of the 8 voice-choice tests, 7 run the browser JavaScript in Node.js and are skipped where Node is unavailable. The 43 baseline app tests that read suggestions as `st.text` now read option buttons. Their assertions are unchanged.
+- New tests map to AT-09, AT-10, AT-11, AT-12, AT-14 to AT-17, AT-23 to AT-27 and the server-side parts of AT-13, AT-18 and AT-28.
+- Headless Chrome on localhost at 390 px and 1280 px widths ran the journey `water hot cup`, select the first option, edit hot to warm, Confirm, Speak. Speak stayed disabled until Confirm. The browser reported speech start and completion. The option buttons measured 309 × 61 px and 309 × 89 px at 390 px.
+- Headless Chrome keyboard-only run at 390 px. Tab reached the fragment box, Generate, the first option, the editor, Confirm and Speak in that order, with visible focus on each. Enter and Space completed the journey. The screen-reader status announced the selection, and the browser reported the exact edited text as spoken with the local Samantha voice. Nobody listened, so this is not audible verification.
+- **Speak sometimes stayed on "Starting speech…" (fixed).** Instrumented Chrome showed the cause. The silent iOS primer was still playing when the playback script called `cancel()` followed immediately by `speak()`, and Chrome silently dropped the message. Before the fix, 9 of 15 presses got stuck. The primer now runs only on the first tap and is never cancelled. The newest request supersedes older ones and waits for a cancelled message to finish before speaking. A request that a rerun has removed or a newer request has replaced never speaks. Speech that has not started after 4 s is cancelled and reported. After the fix, real Chrome had 0 of 40 single presses stuck and 0 of 15 rapid double presses fail. [test_speech_playback.py](../tests/test_speech_playback.py) runs the real script against a Chrome-like engine ([speech_harness.mjs](../tests/js/speech_harness.mjs)).
+- Notebook: fresh-kernel nbclient execution of all 58 cells, including 23 code cells, with no errors and nbformat validation passed. Earlier sections show macOS timings and Python 3.14.10 from this run.
+
+### Still open
+
+Audible playback on a physical phone (AT-13, including iOS Safari), simulated speech failure on a device (AT-18), physical touch targets (AT-28), Ved's manual keyboard-only run (AT-29), a Windows Run All of the notebook (AT-20), Ubaid's independent review and the merge.
+
+### PR 3 follow-up · December 16, 2026
+
+Reviewed against ee9adba (66602f4 before the commit author email was updated) on macOS with Python 3.14.10. The updated suite passed 635 tests, including 43 additional cases. Notebook validation passed and all 23 code cells executed sequentially in IPython. The generation engine and approved dataset are unchanged.
+
+The Node harness runs the generated JavaScript with a simulated document, virtual clock and speech engine. It distinguishes dispatch from audible-start events. Previously, removing a request during the silent primer could leave message text queued. This version waits for the primer and cancels invalidated requests even after dispatch. Tests cover delayed confirmation, edit and restore, selection, Clear, regeneration, stale responses, voice loss and failure guidance.
+
+A second pass on December 18 fixed four problems found while testing this update in real Chrome:
+
+- **First Speak could fail.** The script gave the silent primer 1.5 seconds and treated a late primer as a playback failure. A cold speech engine can take longer, so the first press failed and the second worked. The message now goes ahead and the browser queues it behind the primer. An edit still cancels it.
+- **Undone typo left a dead Speak button.** Typing a character and deleting it withdrew approval in the browser while the page still showed "Confirmed". The page now hides the approval, greys out Speak and asks for confirmation again.
+- **Tapping the selected option again** withdrew approval in the browser although the server kept it. Both now keep it (AT-15).
+- **Speak tapped before a repeat confirmation returned** spoiled the new approval. It is now ignored.
+
+Headless Chrome on macOS, December 18, at 390 px: first press on 10 of 10 fresh pages, 10 of 10 repeat presses and 8 of 8 presses during speech were reported as spoken. The first press also worked with the primer delayed by up to 2.5 seconds. Editing during or behind the primer meant the old message never started. Clear and choosing another option stopped speech in progress. The keyboard-only journey passed. This is what the browser reported, not a listening test.
+
+**Outstanding checks with Ved**
+
+1. AT-13. Record phone model, OS and browser version. Use fictional input “water hot cup”, edit hot to warm and confirm. Verify silence until Speak. Listen for exactly one reading of the approved sentence. Repeat after editing and restoring the original text, with fresh confirmation.
+2. AT-18. Test a device with no available local English voice and a blocked or failed playback. Check for silence, a useful explanation and successful retry after recovery.
+3. AT-28. Measure option targets at the target viewport. Verify each is at least 48 × 48 CSS pixels and can be tapped accurately with the keyboard open.
+4. AT-29. Complete the keyboard-only journey and record tab order, focus visibility, Enter and Space behavior. Check that changing the message prevents stale speech.
+
+Record observed results and tester names before marking any of these checks complete. Independent Windows reproduction remains open. Nami chose the author email shown on the PR commits.

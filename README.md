@@ -6,7 +6,7 @@ Portfolio 3 — Final Project: Prototype and Presentation
 
 **AI suggests. The user decides.**
 
-NeuroVocal turns some short English fragments into read-only sentence options. Guests can type, generate and clear a message. Nami will implement selection, editing, explicit confirmation and a separate Speak action in Phase 3.
+NeuroVocal turns some short English fragments into sentence options. Guests type a few words, tap the closest sentence, edit it, confirm the exact wording and then press a separate Speak button. The browser on the guest's own device speaks only the confirmed text.
 
 ## Problem and persona
 
@@ -21,10 +21,10 @@ Daniel Carter is a fictional 58-year-old former accountant with aphasia. He know
 | NVFINAL-1 | NV-07 | Guest access | 3 | Ubaid | Implemented and phone-tested within Phase 1 |
 | NVFINAL-2 | NV-01 | Fragment input | 3 | Ubaid | Implemented and phone-tested within Phase 1. Blank input blocked before generation. |
 | NVFINAL-3 | NV-02 | Sentence generation | 8 | Sukhchain | Bounded generation implemented. Held-out quality failed. |
-| NVFINAL-4 | NV-03 | Sentence selection | 2 | Nami | Pending Phase 3 |
-| NVFINAL-5 | NV-06 | Sentence editing | 3 | Nami | Pending Phase 3 |
-| NVFINAL-6 | NV-05 | Explicit confirmation | 2 | Nami | Pending Phase 3 |
-| NVFINAL-7 | NV-04 | Approved speech | 3 | Nami | Pending Phase 3 |
+| NVFINAL-4 | NV-03 | Sentence selection | 2 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-5 | NV-06 | Sentence editing | 3 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-6 | NV-05 | Explicit confirmation | 2 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
+| NVFINAL-7 | NV-04 | Approved speech | 3 | Nami | Implemented on `nnamdi_text_to_speech`. Automated tests pass. Phone and audio checks with Ved pending. |
 
 Sprint 1 covers seven stories and 24 points. Formal completion remains unverified for all stories and points. The [project requirements](docs/PROJECT_REQUIREMENTS.md) cover the rubric, scope and original acceptance criteria.
 
@@ -112,6 +112,16 @@ Open `http://127.0.0.1:8501` without signing in. Use fictional examples.
 
 Every valid explicit request loads `dataset.csv`. Reviewed row content enables grammatical patterns. The engine checks candidate sentences against the interpreted meaning and returns two or three alternatives when supported. Unfamiliar combinations often fail.
 
+### Better speaking voices
+
+NeuroVocal speaks with the most natural English voice on the device, preferring natural, premium or enhanced voices and skipping novelty voices. The status line after Speak names the voice used. For a more realistic voice, download one once.
+
+- **iPhone or iPad:** Settings → Accessibility → Spoken Content → Voices → English, then download a voice marked Premium or Enhanced, such as Ava or Zoe.
+- **Mac:** System Settings → Accessibility → Spoken Content → System voice → Manage Voices, then download a Premium voice.
+- **Android:** install or update Speech Services by Google and download a high-quality English voice.
+
+Cloud voices, such as Chrome's Google voices and Edge's Online (Natural) voices, send the message text to Google or Microsoft. The app requires an explicitly local English voice. If none is available, it asks you to install one and stops before dispatch. Changes to the editor, input, selection or generation invalidate pending speech, even when you restore the original wording. Confirm again and press Speak. `client_speech_html(..., allow_network_voices=True)` enables them only after team approval.
+
 ### Mobile testing
 
 Use fictional inputs and connect the computer and phone to the same trusted network. Replace `YOUR_PRIVATE_IP` with the computer's active private IPv4 address.
@@ -139,7 +149,7 @@ python -B -c "import nbformat as nf; from nbclient import NotebookClient; n=nf.r
 
 The fresh Windows installation ran the notebook through nbclient, installed with the pinned tooling. On the test machine Windows Application Control blocked a turbohtml DLL during optional nbconvert startup. Leave device policy in place.
 
-The Phase 2 notebook has 47 cells, including 17 code cells. Section 13 uses the production engine and reports historical results without running private evaluations. Final integrated execution remains pending. [IPython kernel setup](https://ipython.readthedocs.io/en/stable/install/kernel_install.html) · [nbconvert usage](https://nbconvert.readthedocs.io/en/latest/usage.html)
+The integrated notebook has 58 cells, including 23 code cells. Section 13 uses the production engine and reports historical results without running private evaluations. Sections 14–16 demonstrate selection, editing, confirmation, the speech gate and the end-to-end journey in the real app. All 23 code cells ran without errors in a fresh kernel on macOS with Python 3.14.10. A Windows Run All on the tested environment remains to be repeated. [IPython kernel setup](https://ipython.readthedocs.io/en/stable/install/kernel_install.html) · [nbconvert usage](https://nbconvert.readthedocs.io/en/latest/usage.html)
 
 ## Dataset and attribution
 
@@ -153,6 +163,6 @@ Humans wrote the original communications for hypothetical AAC scenarios. The sou
 .\.venv\Scripts\python.exe -B -m pytest -ra -p no:cacheprovider
 ```
 
-The 509 regression tests check implemented behavior. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
+The 635 regression tests check implemented behavior, including 126 Phase 3 tests for selection, editing, confirmation, screen-reader announcement, the speech gate, voice choice and browser playback reliability. The engine generated options for 77 of 106 development fragments. In independent V2 testing it generated **zero suggestions**, including 0/30 supported successes. All 56 nonblank inputs returned unsupported. The app blocked four invalid inputs. The original acceptance criteria still apply.
 
 See the [acceptance matrix](docs/ACCEPTANCE_TESTS.md) and [Phase 3 handover](docs/HANDOVER_LOG.md#phase-2-handover-to-nami). Physical-device regression, integrated speech, accessibility review and Product Owner acceptance remain open.
